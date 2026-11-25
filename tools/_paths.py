@@ -109,6 +109,10 @@ def _toml_roots(cfg: dict[str, Any]) -> tuple[Path | None, dict[str, Path], dict
                         if name != "root_dir" and enabled})
     names = {"wiki_root": "wiki", "raw_root": "raw", "paper_root": "paper_draft",
              "experiment_root": "experiment", "output_root": "output"}
+    if "experiment" not in wiki and "experiments" in directories:
+        names["experiment_root"] = "experiments"
+    if "output" not in wiki and "outputs" in directories:
+        names["output_root"] = "outputs"
     roots = {key: directories[name] for key, name in names.items() if name in directories}
     return root, directories, roots
 

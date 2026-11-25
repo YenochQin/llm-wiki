@@ -63,6 +63,22 @@ class TomlPathsTests(unittest.TestCase):
             with self.subTest(alias=alias), self.assertRaises(ValueError):
                 self.resolve(alias)
 
+    def test_enabled_plural_keys_reuse_existing_independent_directories(self):
+        self.configure('experiments = true\noutputs = true')
+        for alias, name in [('@experiment-root', 'experiments'), ('@output-root', 'outputs')]:
+            with self.subTest(alias=alias):
+                self.assertEqual(self.resolve(alias), self.vault / name)
+                self.assertEqual(self.resolve(f'@directory/{name}'), self.vault / name)
+        self.assertFalse(self.vault.exists())
+
+    def test_explicit_singular_keys_take_precedence_over_plural_keys(self):
+        self.configure('experiments = true\noutputs = true\nexperiment = false\noutput = true')
+        with self.assertRaisesRegex(ValueError, 'experiment_root is not configured'):
+            self.resolve('@experiment-root')
+        self.assertEqual(self.resolve('@directory/experiments'), self.vault / 'experiments')
+        self.assertEqual(self.resolve('@output-root'), self.vault / 'output')
+        self.assertEqual(self.resolve('@directory/outputs'), self.vault / 'outputs')
+
     def test_invalid_config_is_rejected(self):
         for flags in ('experiment = "true"', 'beamer = 1', 'wiki = true',
                       '"../escape" = true', '"/tmp" = true', '"a/b" = true'):

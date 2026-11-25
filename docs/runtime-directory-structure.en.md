@@ -94,7 +94,9 @@ See `config/README.md` for TOML examples and manuscript workspace commands. `pap
 
 Enable `experiment = true` and `output = true` in `[wiki]` to derive
 `experiment_root = root_dir/experiment` and `output_root = root_dir/output`. Each must be outside the repository and disjoint from every other
-content root. Disabled or omitted switches have no fallback. Reading config is read-only;
+content root. If the respective singular key is absent, an explicitly enabled
+`experiments` or `outputs` key selects the corresponding plural directory.
+An explicit singular `false` disables that root. Reading config is read-only;
 `resolve_path_alias.py --create-dirs` explicitly creates all enabled directories.
 Custom keys such as `beamer = true` resolve through `@directory/beamer`. Resolve
 `@experiment-root` and `@output-root` before accessing them; an unused root does

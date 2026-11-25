@@ -81,6 +81,10 @@ Changing a boolean never moves or deletes existing files.
 | `output = true` | `output_root`, `@output-root` | `<root_dir>/output` |
 | `beamer = true` (or another key) | `@directory/beamer` | `<root_dir>/beamer` |
 
+For existing vaults, `experiments = true` and `outputs = true` also configure
+the corresponding independent roots at their plural directory names. A
+singular setting takes precedence if present, including when set to `false`.
+
 Reading configuration and resolving aliases do not create directories. Writers
 create their required directories when needed. To explicitly initialize all enabled
 directories, including arbitrary keys, run:
