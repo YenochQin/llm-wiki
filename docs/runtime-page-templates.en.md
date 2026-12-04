@@ -260,7 +260,7 @@ remote:
 
 Body sections: `## Objective` / `## Setup` / `## Procedure` / `## Results` / `## Analysis` / `## Claim updates` / `## Follow-up`
 
-Experiment storage is independent of `wiki_root`; graph node ids remain `experiments/{experiment-slug}`. Every experiment requires a resolving `target_claim`. Assess user-reported results through iterative conversation, distinguishing observations, interpretation, limitations, and open questions. When the user requests recording, update the experiment and affected claim/idea pages from actual evidence, preserving provenance and reverse links.
+Experiment storage is independent of `wiki_root`; graph node ids remain `experiments/{experiment-slug}`. Every experiment requires a resolving `target_claim`. Assess user-reported results through iterative conversation, distinguishing observations, interpretation, limitations, and open questions. Archive new idea data under the [batch and prediction-index contract](idea-data-archive.md). Keep the idea-scoped index distinct from a formal experiment entity. When updating claim or idea pages, preserve provenance and reverse links.
 
 ### claims/{claim-slug}.md
 

@@ -77,6 +77,17 @@ tags: []
         self.assertFalse((self.wiki / 'experiments').exists())
         self.assertFalse((self.wiki / 'outputs').exists())
 
+    def test_gap_map_qualifies_local_links_and_preserves_literals(self):
+        (self.wiki / 'papers/example.md').write_text(
+            '## Open questions\n'
+            r'- See [[#^E1|evidence]], `[[#^literal]]`, ``a ` [[#^code]]``, and \[[#^escaped]].'
+            '\n', encoding='utf-8',
+        )
+        self.capture(wiki.rebuild_open_questions, str(self.wiki))
+        gap_map = (self.wiki / 'graph/open_questions.md').read_text(encoding='utf-8')
+        self.assertIn(r'See [[papers/example#^E1|evidence]], `[[#^literal]]`, '
+                      r'``a ` [[#^code]]``, and \[[#^escaped]].', gap_map)
+
     def test_evidence_query_index_context_stats_and_graph_survive_move(self):
         self.seed()
         data = self.capture(wiki.query_evidence_for, str(self.wiki), 'claim')

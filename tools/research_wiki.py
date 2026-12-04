@@ -1223,6 +1223,12 @@ def rebuild_context_brief(wiki_root: str, max_chars: int = 8000) -> None:
 # Gap map generation
 # ---------------------------------------------------------------------------
 
+_GAP_ITEM_MARKUP = re.compile(
+    r"(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)"  # Inline code delimited by matching backtick runs.
+    r"|\\[\\`\[]"  # Escaped punctuation that would otherwise start code or a link.
+    r"|(?P<local_link>\[\[#[^\]\n]+\]\])"
+)
+
 
 def rebuild_open_questions(wiki_root: str) -> None:
     """Scan wiki pages for open questions / research gaps and write open_questions.md.
@@ -1275,6 +1281,7 @@ def _collect_section_items(
     if not directory.exists():
         return
     for f in sorted(markdown_pages(directory)):
+        source_page = f.relative_to(directory.parent).with_suffix("").as_posix()
         content = f.read_text(encoding="utf-8")
         lines = content.split("\n")
         in_section = False
@@ -1290,6 +1297,11 @@ def _collect_section_items(
             if in_section and line.strip().startswith("-"):
                 item = line.strip().lstrip("- ").strip()
                 if item:
+                    # Relative anchors must still point to the source page in the gap map.
+                    item = _GAP_ITEM_MARKUP.sub(
+                        lambda match: f"[[{source_page}{match[0][2:]}" if match["local_link"] else match[0],
+                        item,
+                    )
                     out.append(f"- [{source_type}/{f.stem}] {item}")
 
 
