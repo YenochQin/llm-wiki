@@ -71,6 +71,25 @@ class ResolvePathAliasTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(data["paths"]["@paper-root"], str(self.root / "vault/paper_draft"))
 
+    def test_plural_paper_directory_is_used_when_singular_switch_is_omitted(self):
+        aliases = ("@paper-root", "@configured-papers")
+        for switches, directory in (
+            ({"paper_drafts": True}, "paper_drafts"),
+            ({"paper_drafts": True, "paper_draft": True}, "paper_draft"),
+        ):
+            with self.subTest(switches=switches):
+                self.configure(**switches)
+                code, data = self.resolve(*aliases)
+                self.assertEqual(code, 0, data)
+                expected = str(self.root / "vault" / directory)
+                self.assertEqual(data["paths"], dict.fromkeys(aliases, expected))
+
+        self.configure(paper_drafts=True, paper_draft=False)
+        code, data = self.resolve("@paper-root")
+        self.assertEqual(code, 2)
+        self.assertIn("paper_root is not configured", data["message"])
+        self.assertFalse((self.root / "vault").exists())
+
     def test_environment_override_counts_as_configuration(self):
         env = {**self.env, "LLM_WIKI_WIKI_ROOT": str(self.root / "environment-vault")}
         code, data = self.resolve("@configured", env=env)

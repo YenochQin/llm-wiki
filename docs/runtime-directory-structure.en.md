@@ -77,7 +77,8 @@ docs/                  ← long-form runtime references (this file lives here)
 - `raw/papers/`, `raw/notes/`, and `raw/web/` are user-owned original inputs.
 - `wiki/sources/` is the vault-visible source layer: converted paper markdown, copied notes, and copied web clips.
 - Source PDFs stay outside the knowledge directory in `raw/papers/`; only their MinerU markdown goes under `wiki/sources/papers/`.
-- `config/paths.toml` contains `[wiki]` (`root_dir` plus directory booleans), `[zotero]` (`profile_dir`, `data_dir`) and `[data].data_dir` for idea data. It is machine-local and ignored by git. Knowledge uses `root_dir/wiki`; enabled keys use `root_dir/<key>`. Manuscripts use `paper_draft = true` and have no in-repository fallback.
+- `config/paths.toml` contains `[wiki]` (`root_dir` plus directory booleans), `[zotero]` (`profile_dir`, `data_dir`) and `[data].data_dir` for idea data. It is machine-local and ignored by git. Knowledge uses `root_dir/wiki`; enabled keys use `root_dir/<key>`.
+- `@paper-root` uses `root_dir/paper_draft` when `paper_draft = true`. When `paper_draft` is omitted, `paper_drafts = true` selects `root_dir/paper_drafts`. An explicit `paper_draft = false` disables the TOML manuscript root. An unconfigured manuscript root causes an error when requested.
 - `@paper-root/<paper-id>/<draft-id>/` selects a version under a stable research topic. Routine revisions keep that directory; major structural changes or independent evaluations fork a sibling draft, preserving the original and recording its parent.
 - `docs/templates/` is the maintained template library; do not keep a root-level `templates/` directory.
 - `graph/` is derived and should be maintained only through `tools/research_wiki.py`.

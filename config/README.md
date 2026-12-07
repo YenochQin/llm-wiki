@@ -82,13 +82,14 @@ Changing a boolean never moves or deletes existing files.
 | `experiments = true` | `experiment_root`, `@experiment-root` | `<root_dir>/experiments` (when `experiment` is omitted) |
 | `[data].data_dir` | `data_root`, `@data-root` | Independent idea data archive |
 | `paper_draft = true` | `paper_root`, `@paper-root` | `<root_dir>/paper_draft` |
+| `paper_drafts = true` | `paper_root`, `@paper-root` | `<root_dir>/paper_drafts` (when `paper_draft` is omitted) |
 | `raw = true` | `raw_root`, `@raw-root` | `<root_dir>/raw` |
 | `output = true` | `output_root`, `@output-root` | `<root_dir>/output` |
 | `outputs = true` | `output_root`, `@output-root` | `<root_dir>/outputs` (when `output` is omitted) |
 | `beamer = true` (or another key) | `@directory/beamer` | `<root_dir>/beamer` |
 
-For existing vaults, `experiments = true` and `outputs = true` also configure
-the corresponding independent roots at their plural directory names. A
+For existing vaults, `experiments = true`, `outputs = true`, and `paper_drafts = true`
+also configure the corresponding roots at their plural directory names. A
 singular setting takes precedence if present, including when set to `false`.
 
 Reading configuration and resolving aliases do not create directories. Writers

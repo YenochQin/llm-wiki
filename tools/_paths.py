@@ -119,12 +119,14 @@ def _toml_roots(cfg: dict[str, Any]) -> tuple[Path | None, dict[str, Path], dict
     directories = {"wiki": root / "wiki"}
     directories.update({name: root / name for name, enabled in wiki.items()
                         if name != "root_dir" and enabled})
-    names = {"wiki_root": "wiki", "raw_root": "raw", "paper_root": "paper_draft",
-             "experiment_root": "experiment", "output_root": "output"}
-    if "experiment" not in wiki:
-        names["experiment_root"] = _experiment_directory_name(directories)
-    if "output" not in wiki and "outputs" in directories:
-        names["output_root"] = "outputs"
+    # An explicit singular switch takes precedence, including when set to false.
+    names = {
+        "wiki_root": "wiki",
+        "raw_root": "raw",
+        "paper_root": "paper_draft" if "paper_draft" in wiki else "paper_drafts",
+        "experiment_root": "experiment" if "experiment" in wiki else "experiments",
+        "output_root": "output" if "output" in wiki else "outputs",
+    }
     roots = {key: directories[name] for key, name in names.items() if name in directories}
     return root, directories, roots
 
