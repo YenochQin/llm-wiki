@@ -139,6 +139,11 @@ KEEP_UNNUMBERED = {
     "literature cited",
 }
 
+INLINE_ABSTRACT_RE = re.compile(
+    r"^\s*(?:#{1,6}\s+)?(?:abstract[.:：—]|(\*\*|__)abstract[.:：—]?\1[.:：—]?)"
+    r"\s+(?P<body>\S.*)$",
+    re.IGNORECASE,
+)
 _ROMAN_RE = r"(?:M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3}))"
 NUMBERED_HEADING_RE = re.compile(
     r"^\s*((?:\d+(?:\.\d+)*)|(?:" + _ROMAN_RE + r"))\.?\s+[A-Za-z]"
@@ -292,6 +297,7 @@ def _is_real_heading(text: str) -> bool:
     return bool(
         NUMBERED_HEADING_RE.match(text)
         or _is_allowed_unnumbered(text)
+        or INLINE_ABSTRACT_RE.match(text)
         or _heading_is_junk(text)
         or _heading_is_cutoff(text)
     )
@@ -443,13 +449,22 @@ def _synthesize_manifest(md_path: Path, json_path: Path) -> dict:
     sections: list[dict] = []
     all_figures: list[dict] = []
     cur_section_heading = ""
+    in_front_matter = True
 
     auto_fig_n = 0
     for block in blocks:
-        if _is_heading_block(block):
-            heading = (block.get("text") or "").strip()
-            if not heading:
-                continue
+        text = block.get("text")
+        if in_front_matter and isinstance(text, str) and INLINE_ABSTRACT_RE.match(text):
+            heading = "Abstract"
+        else:
+            heading = (text or "").strip() if _is_heading_block(block) else ""
+        if heading:
+            if (
+                _is_numbered(heading)
+                or _is_allowed_unnumbered(heading)
+                or _heading_is_cutoff(heading)
+            ):
+                in_front_matter = False
             cur_section_heading = heading
             sections.append(
                 {
@@ -557,18 +572,26 @@ def _transform_markdown(
     title_norm = detected_title.strip().lower()
     image_root = f"assets/{slug}"
     in_cover = True
+    in_front_matter = True
     title_emitted = False
     lines = full_md.splitlines()
     has_markdown_headings = any(line.lstrip().startswith("#") for line in lines)
 
     for raw in lines:
-        if raw.lstrip().startswith("#"):
-            heading_text = _normalize_heading_text(raw.lstrip("#").strip())
+        # An inline abstract starts a section even if a repeated title set skip_body.
+        inline_abstract = INLINE_ABSTRACT_RE.match(raw) if in_front_matter else None
+        if inline_abstract or raw.lstrip().startswith("#"):
+            heading_text = (
+                "Abstract"
+                if inline_abstract
+                else _normalize_heading_text(raw.lstrip("#").strip())
+            )
 
             if _heading_is_cutoff(heading_text):
                 skipped_sections.append(heading_text)
                 dropped.append(heading_text)
                 skip_body = True
+                in_front_matter = False
                 continue
 
             if _heading_is_junk(heading_text) or _is_journal_name(heading_text):
@@ -624,7 +647,11 @@ def _transform_markdown(
             depth = max(1, min(_heading_depth(heading_text), 4))
             out.append(f"{'#' * depth} {heading_text}")
             skip_body = False
-            continue
+            in_front_matter = False
+            if not inline_abstract:
+                continue
+            out.append("")
+            raw = inline_abstract["body"]
 
         # Sectionless papers (e.g. Rapid Communications / Letters) can have
         # Markdown masthead headings that are correctly discarded above while

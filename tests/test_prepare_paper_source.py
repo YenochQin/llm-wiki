@@ -121,6 +121,48 @@ Section content that must remain.
             self.assertTrue((root / "prepared" / post["figures"][0]["path"]).exists())
             self.assertTrue((root / "prepared" / post["figures"][1]["path"]).exists())
 
+    def test_prepare_preserves_inline_abstract_after_repeated_title(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pdf = root / "paper.pdf"
+            pdf.write_bytes(b"%PDF-1.7\n")
+            cache_root = root / "cache"
+            cache = cache_root / "local" / prepare_paper_source._sha16_of_file(pdf)
+            cache.mkdir(parents=True)
+            title = "Laser cooling of neutral atoms"
+            abstract = "We cool atoms on a narrow optical transition."
+            (cache / "paper.md").write_text(
+                f"# {title}\n\n# {title}\n\nAuthor and affiliation.\n\n"
+                f"Abstract. {abstract}\n\n## 1. Introduction\n\n"
+                "Abstract: this line in the introduction is prose.\n\n"
+                "## Acknowledgments\n\nAbstract. This remains excluded.\n",
+                encoding="utf-8",
+            )
+            (cache / "paper.json").write_text(json.dumps([
+                {"type": "text", "text": title, "text_level": 1, "page_idx": 0},
+                {"type": "text", "text": title, "text_level": 1, "page_idx": 1},
+                {"type": "text", "text": f"Abstract. {abstract}", "page_idx": 1},
+                {"type": "text", "text": "1. Introduction", "text_level": 2, "page_idx": 1},
+                {"type": "text", "text": "Abstract: this line in the introduction is prose.", "page_idx": 1},
+            ]), encoding="utf-8")
+
+            result = prepare_paper_source.prepare(
+                pdf, root / "raw", cache_root=cache_root, backend="local",
+                output_dir=root / "prepared", project_root=root,
+            )
+            post = frontmatter.load(root / result["prepared_path"])
+
+            self.assertEqual(result["abstract_excerpt"], abstract)
+            self.assertEqual(post.content.count(f"# {title}"), 1)
+            self.assertIn(f"# Abstract\n\n{abstract}\n\n# 1. Introduction", post.content)
+            self.assertNotIn("Author and affiliation.", post.content)
+            self.assertIn("Abstract: this line in the introduction is prose.", post.content)
+            self.assertNotIn("This remains excluded.", post.content)
+            self.assertEqual(
+                [section for section in post["sections"] if section["heading"] == "Abstract"],
+                [{"heading": "Abstract", "page": 1, "figures": 0}],
+            )
+
     def test_local_backend_uses_only_its_own_cache(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()
