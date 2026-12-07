@@ -129,7 +129,8 @@ echo "  [wiki] experiment, paper_draft, raw, output, beamer: set true/false as n
 echo "         Add other boolean keys to enable same-named directories under root_dir."
 echo "  [zotero] profile_dir: actual profile directory containing prefs.js."
 echo "  [zotero] data_dir: actual data directory containing zotero.sqlite and storage/."
-echo "           Leave unused Zotero paths empty. Setup does not create content directories."
+echo "  [data] data_dir: absolute path for per-idea data batches."
+echo "           Leave unused paths empty. Setup does not create content directories."
 
 # llm-wiki user config
 mkdir -p "$CONFIG_DIR"
@@ -322,7 +323,7 @@ echo "     https://mineru.net/  →  create token  →  paste into .env"
 echo ""
 echo "  3. Fill in this machine's paths and directory switches:"
 echo "     $PATHS_FILE"
-echo "     See config/README.md for [wiki] and [zotero] parameters."
+echo "     See config/README.md for [wiki], [data] and [zotero] parameters."
 echo ""
 echo "  4. Run Python tools through uv (no need to activate the venv):"
 echo "     uv run python -X utf8 tools/research_wiki.py --help"

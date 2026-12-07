@@ -32,6 +32,7 @@ class RuntimePaths:
     output_root: Path | None = None
     root_dir: Path | None = None
     directories: dict[str, Path] = field(default_factory=dict)
+    data_root: Path | None = None
 
 
 def find_project_root(start: Path | None = None) -> Path:
@@ -55,17 +56,17 @@ def expand_path(raw: str | Path, base: Path) -> Path:
 
 
 def read_toml_config(path: Path) -> dict[str, Any]:
-    """Read the machine-local two-table config without OS/profile selection."""
+    """Read machine-local storage settings without OS/profile selection."""
     if path.suffix.lower() != ".toml":
         raise ValueError(f"path configuration must be a .toml file: {path}")
     try:
         cfg = tomllib.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
         return {}
-    unknown = set(cfg) - {"wiki", "zotero"}
+    unknown = set(cfg) - {"wiki", "zotero", "data"}
     if unknown:
         raise ValueError(f"unknown path configuration tables: {sorted(unknown)}")
-    for table in ("wiki", "zotero"):
+    for table in ("wiki", "zotero", "data"):
         if not isinstance(cfg.get(table, {}), dict):
             raise ValueError(f"[{table}] must be a table")
     wiki = cfg.get("wiki", {})
@@ -85,6 +86,11 @@ def read_toml_config(path: Path) -> dict[str, Any]:
     for name, value in zotero.items():
         if value != "":
             _absolute_config_path(value, f"zotero.{name}")
+    data = cfg.get("data", {})
+    if set(data) - {"data_dir"}:
+        raise ValueError("only data_dir is supported in [data]")
+    if data.get("data_dir", "") != "":
+        _absolute_config_path(data["data_dir"], "data.data_dir")
     return cfg
 
 
@@ -95,6 +101,12 @@ def _absolute_config_path(value: Any, name: str) -> Path:
     if not expanded.is_absolute():
         raise ValueError(f"{name} must be an absolute path on this machine: {value}")
     return expanded.resolve()
+
+
+def _experiment_directory_name(directories: dict[str, Path]) -> str:
+    if "experiments" in directories and "experiment" not in directories:
+        return "experiments"
+    return "experiment"
 
 
 def _toml_roots(cfg: dict[str, Any]) -> tuple[Path | None, dict[str, Path], dict[str, Path]]:
@@ -109,8 +121,8 @@ def _toml_roots(cfg: dict[str, Any]) -> tuple[Path | None, dict[str, Path], dict
                         if name != "root_dir" and enabled})
     names = {"wiki_root": "wiki", "raw_root": "raw", "paper_root": "paper_draft",
              "experiment_root": "experiment", "output_root": "output"}
-    if "experiment" not in wiki and "experiments" in directories:
-        names["experiment_root"] = "experiments"
+    if "experiment" not in wiki:
+        names["experiment_root"] = _experiment_directory_name(directories)
     if "output" not in wiki and "outputs" in directories:
         names["output_root"] = "outputs"
     roots = {key: directories[name] for key, name in names.items() if name in directories}
@@ -179,6 +191,7 @@ def load_paths(
                         or configured_roots.get("experiment_root"))
     output_value = (output_root or os.environ.get("LLM_WIKI_OUTPUT_ROOT", "").strip()
                     or configured_roots.get("output_root"))
+    data_value = cfg.get("data", {}).get("data_dir")
 
     return RuntimePaths(
         project_root=root,
@@ -193,6 +206,7 @@ def load_paths(
         raw_root_configured=bool(raw_value),
         experiment_root=expand_path(experiment_value, root) if experiment_value else None,
         output_root=expand_path(output_value, root) if output_value else None,
+        data_root=expand_path(data_value, root) if data_value else None,
     )
 
 
@@ -226,6 +240,8 @@ def require_independent_root(paths: RuntimePaths, name: str) -> Path:
     """Validate one requested independent root; unused roots need not be set."""
     value = getattr(paths, name)
     if value is None:
+        if name == "data_root":
+            raise ValueError(f"data_root is not configured; set [data].data_dir in {paths.config_path}")
         raise ValueError(
             f"{name} is not configured; set it in config/paths.toml "
             f"or LLM_WIKI_{name.upper()} (no in-repository fallback)"
@@ -235,14 +251,40 @@ def require_independent_root(paths: RuntimePaths, name: str) -> Path:
     project = paths.project_root.resolve()
     if root.is_relative_to(project) or project.is_relative_to(root):
         raise ValueError(f"{name} must be outside the code repository and must not contain it")
-    for label in ("wiki_root", "raw_root", "paper_root", "experiment_root", "output_root"):
-        other = getattr(paths, label)
-        if label == name or other is None:
+    if name == "data_root":
+        if root.exists() and not root.is_dir():
+            raise ValueError(f"data.data_dir must be a directory: {root}")
+        other_roots = {f"wiki.{label}": directory for label, directory in paths.directories.items()}
+    else:
+        other_roots = {label: getattr(paths, label) for label in (
+            "wiki_root", "raw_root", "paper_root", "experiment_root", "output_root",
+        ) if label != name}
+    for label, other in other_roots.items():
+        if other is None:
             continue
         other = other.resolve()
         if root.is_relative_to(other) or other.is_relative_to(root):
             raise ValueError(f"{name} must be separate from {label}")
     return root
+
+
+def require_idea_directory(paths: RuntimePaths, slug: str, *, data: bool) -> Path:
+    """Resolve storage for an existing idea using the TOML directories."""
+    if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
+        raise ValueError("expected a wiki idea slug with lowercase letters, digits and single hyphens")
+    wiki = require_directory(paths, "wiki")
+    ideas = (wiki / "ideas").resolve()
+    page = (ideas / f"{slug}.md").resolve()
+    if not ideas.is_relative_to(wiki) or not page.is_relative_to(ideas) or not page.is_file():
+        raise ValueError(f"no existing wiki idea: {slug}")
+    if data:
+        root = require_independent_root(paths, "data_root")
+    else:
+        root = require_directory(paths, _experiment_directory_name(paths.directories))
+    directory = root / slug
+    if directory.resolve() != directory:
+        raise ValueError(f"idea {slug} must use its own directory: {directory}")
+    return directory
 
 
 def display_path(path: Path, project_root: Path) -> str:
@@ -295,9 +337,12 @@ def resolve_runtime_path(
         if alias == "@directory":
             name, separator, suffix = suffix.partition("/")
             base = require_directory(paths, name)
+        elif alias in {"@idea-data", "@idea-experiments"}:
+            slug, separator, suffix = suffix.partition("/")
+            base = require_idea_directory(paths, slug, data=alias == "@idea-data")
         elif alias in {"@paper-root", "@configured-papers"}:
             base = require_paper_root(paths)
-        elif alias in {"@experiment-root", "@output-root"}:
+        elif alias in {"@experiment-root", "@output-root", "@data-root"}:
             base = require_independent_root(paths, alias[1:].replace("-", "_"))
         elif alias in aliases:
             base = aliases[alias].resolve()
@@ -340,6 +385,8 @@ def toml_paths_payload(config_path: Path, wiki_root: Path, raw_root: Path) -> st
     cfg = read_toml_config(config_path)
     tables = {"wiki": {**cfg.get("wiki", {}), "root_dir": str(wiki.parent), "raw": True},
               "zotero": cfg.get("zotero", {})}
+    if "data" in cfg:
+        tables["data"] = cfg["data"]
     lines = []
     for name, values in tables.items():
         lines.append(f"[{name}]")

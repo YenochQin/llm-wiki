@@ -60,7 +60,7 @@ tools/                 ← Python tooling (run via uv)
 
 config/
 ├── .env.example       ← template for ~/.config/llm-wiki/.env
-├── paths.toml.example ← machine-local [wiki] and [zotero] configuration
+├── paths.toml.example ← machine-local [wiki], [zotero] and [data] configuration
 └── settings.local.json.example
 
 AGENTS.md              ← maintained Codex runtime rules
@@ -77,7 +77,7 @@ docs/                  ← long-form runtime references (this file lives here)
 - `raw/papers/`, `raw/notes/`, and `raw/web/` are user-owned original inputs.
 - `wiki/sources/` is the vault-visible source layer: converted paper markdown, copied notes, and copied web clips.
 - Source PDFs stay outside the knowledge directory in `raw/papers/`; only their MinerU markdown goes under `wiki/sources/papers/`.
-- `config/paths.toml` contains `[wiki]` (`root_dir` plus directory booleans) and `[zotero]` (`profile_dir`, `data_dir`). It is machine-local and ignored by git. Knowledge uses `root_dir/wiki`; enabled keys use `root_dir/<key>`. Manuscripts use `paper_draft = true` and have no in-repository fallback.
+- `config/paths.toml` contains `[wiki]` (`root_dir` plus directory booleans), `[zotero]` (`profile_dir`, `data_dir`) and `[data].data_dir` for idea data. It is machine-local and ignored by git. Knowledge uses `root_dir/wiki`; enabled keys use `root_dir/<key>`. Manuscripts use `paper_draft = true` and have no in-repository fallback.
 - `@paper-root/<paper-id>/<draft-id>/` selects a version under a stable research topic. Routine revisions keep that directory; major structural changes or independent evaluations fork a sibling draft, preserving the original and recording its parent.
 - `docs/templates/` is the maintained template library; do not keep a root-level `templates/` directory.
 - `graph/` is derived and should be maintained only through `tools/research_wiki.py`.
@@ -98,6 +98,7 @@ content root. If the respective singular key is absent, an explicitly enabled
 `experiments` or `outputs` key selects the corresponding plural directory.
 An explicit singular `false` disables that root. Reading config is read-only;
 `resolve_path_alias.py --create-dirs` explicitly creates all enabled directories.
+The [idea data workflow](idea-data-archive.md) reads the idea and resolves its index under the TOML-configured vault. The index uses the enabled experiment directory, with the singular directory taking precedence when both are enabled. Archiving uses the separate `[data].data_dir`.
 Custom keys such as `beamer = true` resolve through `@directory/beamer`. Resolve
 `@experiment-root` and `@output-root` before accessing them; an unused root does
 not block a wiki-only operation. Retired `@configured/experiments/...` and

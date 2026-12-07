@@ -15,3 +15,8 @@ output = true
 # Empty or omitted values disable that lookup source. data_dir is tried first.
 profile_dir = ""
 data_dir = "~/Zotero"
+
+[data]
+# Research data archive. One subdirectory per existing wiki idea.
+# Set an absolute path on this machine before archiving the first batch.
+data_dir = ""

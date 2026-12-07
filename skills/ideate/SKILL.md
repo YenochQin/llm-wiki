@@ -36,7 +36,7 @@ argument-hint: "[research-direction-or-topic] [--max-ideas N] [--skip-validation
 - `wiki/papers/*.md` — existing paper methods and results
 - `wiki/concepts/*.md` — technical concepts, find cross-domain combination opportunities
 - `wiki/topics/*.md` — research direction maps, SOTA and open problems
-- `@experiment-root/*.md` — existing experiment results, avoid duplication
+- `@experiment-root/*.md` and existing `@idea-experiments/<slug>/index.md` — experiment results and prior prediction assessments
 
 ### Writes
 - `wiki/ideas/{slug}.md` — create new idea pages

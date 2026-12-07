@@ -46,7 +46,7 @@ Normal `bash setup.sh` creates `config/paths.toml` from `config/paths.toml.examp
 if it is missing, preserves an existing file, and prints the parameters to fill in.
 You can also copy the example manually. Replace its example paths with this
 machine's paths and choose the directory switches before using the wiki.
-The local file is gitignored. There are exactly two configuration tables;
+The local file is gitignored. The supported tables are `[wiki]`, `[zotero]` and `[data]`;
 no operating-system detection or profile selection is used for TOML.
 
 ```toml
@@ -61,6 +61,9 @@ output = true
 [zotero]
 profile_dir = "/Users/you/Library/Application Support/Zotero/Profiles/example.default"
 data_dir = "/Users/you/Zotero"
+
+[data]
+data_dir = "/Users/you/ResearchData"
 ```
 
 `root_dir` is the whole Obsidian vault. Knowledge always uses `root_dir/wiki`.
@@ -76,9 +79,12 @@ Changing a boolean never moves or deletes existing files.
 |---|---|---|
 | `root_dir` | `wiki_root`, `@configured` | `<root_dir>/wiki` |
 | `experiment = true` | `experiment_root`, `@experiment-root` | `<root_dir>/experiment` |
+| `experiments = true` | `experiment_root`, `@experiment-root` | `<root_dir>/experiments` (when `experiment` is omitted) |
+| `[data].data_dir` | `data_root`, `@data-root` | Independent idea data archive |
 | `paper_draft = true` | `paper_root`, `@paper-root` | `<root_dir>/paper_draft` |
 | `raw = true` | `raw_root`, `@raw-root` | `<root_dir>/raw` |
 | `output = true` | `output_root`, `@output-root` | `<root_dir>/output` |
+| `outputs = true` | `output_root`, `@output-root` | `<root_dir>/outputs` (when `output` is omitted) |
 | `beamer = true` (or another key) | `@directory/beamer` | `<root_dir>/beamer` |
 
 For existing vaults, `experiments = true` and `outputs = true` also configure
@@ -92,6 +98,8 @@ directories, including arbitrary keys, run:
 ```bash
 uv run python -X utf8 tools/resolve_path_alias.py --create-dirs --json
 ```
+
+Use the [idea data workflow](../docs/idea-data-archive.md) when a conversation reads new results. `@idea-data/<slug>` and `@idea-experiments/<slug>` check the idea under `[wiki].root_dir/wiki/ideas`. The archive uses `[data].data_dir`; an omitted or empty value disables it. The idea index uses whichever experiment directory is enabled by `[wiki]`, with the singular name taking precedence if both are enabled. These aliases use the TOML paths independently of legacy root overrides.
 
 For read-only resolution, omit `--create-dirs`:
 
@@ -200,7 +208,7 @@ uv run python tools/clean_wiki_repository.py --target all
 
 `setup.sh` seeds API and agent settings and creates `config/paths.toml` from its
 example when missing. It prints guidance for `[wiki].root_dir`, directory
-switches, and `[zotero].profile_dir` / `data_dir`; fill these in for your machine.
+switches, `[data].data_dir`, and `[zotero].profile_dir` / `data_dir`; fill these in for your machine.
 Existing path configuration is preserved, and setup does not create external
 content directories. `--sync-only` does not create or modify configuration files.
 Runtime specifications are maintained directly in `skills/`, `AGENTS.md`, and
