@@ -1226,7 +1226,7 @@ def rebuild_context_brief(wiki_root: str, max_chars: int = 8000) -> None:
 _GAP_ITEM_MARKUP = re.compile(
     r"(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)"  # Inline code delimited by matching backtick runs.
     r"|\\[\\`\[]"  # Escaped punctuation that would otherwise start code or a link.
-    r"|(?P<local_link>\[\[#[^\]\n]+\]\])"
+    r"|(?P<local_link>\[\[#(?!#)[^\[\]\n]+\]\])"
 )
 
 
@@ -1239,18 +1239,20 @@ def rebuild_open_questions(wiki_root: str) -> None:
       - concepts/: ## Open problems section
       - claims/: status == 'proposed' or 'weakly_supported'
     """
-    root = Path(wiki_root)
+    root = Path(wiki_root).resolve()
+    configured_vault = active_content_paths().root_dir
+    vault_root = configured_vault.resolve() if configured_vault else root
+    if not root.is_relative_to(vault_root):
+        vault_root = root
     gaps: list[str] = []
 
-    # From papers: open questions
-    _collect_section_items(root / "papers", "Open questions", gaps, "paper")
-
-    # From topics: research gaps + open problems
-    _collect_section_items(root / "topics", "Research gaps", gaps, "topic")
-    _collect_section_items(root / "topics", "Open problems", gaps, "topic")
-
-    # From concepts: open problems
-    _collect_section_items(root / "concepts", "Open problems", gaps, "concept")
+    for source_type, section in (
+        ("paper", "Open questions"),
+        ("topic", "Research gaps"),
+        ("topic", "Open problems"),
+        ("concept", "Open problems"),
+    ):
+        _collect_section_items(root / f"{source_type}s", section, gaps, source_type, vault_root)
 
     # From claims: under-supported claims
     claims_dir = root / "claims"
@@ -1275,13 +1277,14 @@ def rebuild_open_questions(wiki_root: str) -> None:
 
 
 def _collect_section_items(
-    directory: Path, section_name: str, out: list[str], source_type: str
+    directory: Path, section_name: str, out: list[str], source_type: str, vault_root: Path
 ) -> None:
     """Extract bullet items from a named markdown section across all files in a dir."""
     if not directory.exists():
         return
     for f in sorted(markdown_pages(directory)):
-        source_page = f.relative_to(directory.parent).with_suffix("").as_posix()
+        # Use the full vault-relative path because prepared sources can share the filename.
+        source_page = f.resolve().relative_to(vault_root).with_suffix("").as_posix()
         content = f.read_text(encoding="utf-8")
         lines = content.split("\n")
         in_section = False

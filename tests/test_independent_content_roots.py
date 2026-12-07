@@ -85,7 +85,7 @@ tags: []
         )
         self.capture(wiki.rebuild_open_questions, str(self.wiki))
         gap_map = (self.wiki / 'graph/open_questions.md').read_text(encoding='utf-8')
-        self.assertIn(r'See [[papers/example#^E1|evidence]], `[[#^literal]]`, '
+        self.assertIn(r'See [[wiki/papers/example#^E1|evidence]], `[[#^literal]]`, '
                       r'``a ` [[#^code]]``, and \[[#^escaped]].', gap_map)
 
     def test_evidence_query_index_context_stats_and_graph_survive_move(self):
