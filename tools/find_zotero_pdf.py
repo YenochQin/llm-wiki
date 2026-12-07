@@ -268,7 +268,8 @@ def _all_parent_items(conn: sqlite3.Connection) -> list[ItemRecord]:
         SELECT items.itemID, items.key, items.itemTypeID
         FROM items
         LEFT JOIN itemAttachments ON items.itemID = itemAttachments.itemID
-        WHERE itemAttachments.itemID IS NULL
+        LEFT JOIN deletedItems ON items.itemID = deletedItems.itemID
+        WHERE itemAttachments.itemID IS NULL AND deletedItems.itemID IS NULL
         """
     ).fetchall()
     records: list[ItemRecord] = []
@@ -410,7 +411,8 @@ def _attachments_for_item(conn: sqlite3.Connection, zotero_root: Path, parent_it
         SELECT {", ".join(select_cols)}
         FROM itemAttachments
         JOIN items ON itemAttachments.itemID = items.itemID
-        WHERE itemAttachments.parentItemID = ?
+        LEFT JOIN deletedItems ON items.itemID = deletedItems.itemID
+        WHERE itemAttachments.parentItemID = ? AND deletedItems.itemID IS NULL
         """,
         (parent_item_id,),
     ).fetchall()
