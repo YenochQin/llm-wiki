@@ -43,7 +43,7 @@ uv run python -X utf8 tools/resolve_path_alias.py '@configured'
 
 ### Step 2: Apply the Changes
 
-**Idea proposals and implementation**: When the user wants to develop a new research objective, follow the [ideate selection and proposal discussion](../ideate/SKILL.md). When saving a supplied or already agreed proposal, retain those decisions. To start implementation or save an experimental design, follow [the stage directory, index and test report conventions](../../docs/idea-data-archive.md#start-or-resume-implementation). Use the same report when results arrive.
+**Idea proposals and implementation**: When the user wants to develop a new research objective, follow the [ideate selection and proposal discussion](../ideate/SKILL.md). When saving a supplied or already agreed proposal, retain those decisions. Use [exp](../exp/SKILL.md) to record a test design, analyze and append returned results, or save a stage synthesis.
 
 **New data from an idea**: Apply the [batch archive and prediction-index workflow](../../docs/idea-data-archive.md) when reviewing new results or historical files in a write-enabled conversation. Assess their scientific role, compare existing sources and select the evidence before any copy or migration. Record the data and the scope of the inference even when the result challenges the prediction or remains inconclusive.
 

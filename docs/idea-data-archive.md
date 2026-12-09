@@ -1,6 +1,6 @@
 # Archiving data from an idea
 
-Use this workflow to start implementation, design a test, or assess results for an existing idea. To develop a new objective, use [ideate](../skills/ideate/SKILL.md). An explicit read-only request takes precedence.
+Use this workflow to store the designs, results and stage conclusions produced by the [exp skill](../skills/exp/SKILL.md) for an existing idea. To develop a new objective, use [ideate](../skills/ideate/SKILL.md). An explicit read-only request takes precedence.
 
 ## Start or resume implementation
 
@@ -24,9 +24,17 @@ Keep the idea link and objective revision at the top of `index.md`. Above the ex
 |---|---|---|
 ```
 
+## Experiment document slugs
+
+Compose the test slug as `<subject>-<factor-or-comparison>-<observable>`. Use readable lowercase English words separated by hyphens. Identify the system studied, the condition varied or compared, and what was measured. Conventional symbols such as `3p` can qualify a spelled-out factor. Expand opaque abbreviations and retain all three parts even in long names.
+
+- An idea's report uses `@exp/<idea-slug>/<NN-stage>/YYYY-MM-DD-<test-slug>.md`. Use the local design date, or the analysis date for an exploratory historical record with no known design date. A formal experiment page uses the same semantic slug at `@experiment-root/<test-slug>.md`, with that stem in its YAML `slug`.
+- For example, `2026-12-09-neutral-zinc-3p-core-correlation-excitation-energies.md` identifies the system, subshell correlation and observable. A test of the fine-structure intervals under that change ends in `fine-structure-intervals.md`. Names such as `zn-cv-as6`, `test-02` and `run-a7f3` omit the scientific question.
+- Check the index and destination before writing. Reuse the indexed report for the same design, including repeats and corrections. For a distinct design, name its distinguishing control, model, population or observable and link its predecessor when applicable. If the difference is unknown, resolve it before creating another report. Never disambiguate experiment documents with random codes, UUIDs, hashes, timestamps or arbitrary counters. Stage ordinals express ordering, and batch IDs and file hashes belong in the evidence record.
+
 ## Record a test before and after execution
 
-- **Before execution.** Apply the [goal check](../skills/idea-check/SKILL.md) to the proposed design. In the stage directory create `YYYY-MM-DD-<test-slug>.md` from the [test report template](templates/idea-test-report.md), using the local design date. A genuinely distinct same-day test with the same slug takes the next free suffix (`-02`, `-03`, …). Link the report from the index with its stage, prediction ID and planned status. Save the prediction and decision criteria discussed with the user before the external run. Reserve the dated results section for observations.
+- **Before execution.** Apply the [goal check](../skills/idea-check/SKILL.md) to the proposed design. In the stage directory create the [named report](#experiment-document-slugs) from the [test report template](templates/idea-test-report.md). Link it from the index with its stage, prediction ID and planned status. Save the prediction and decision criteria discussed with the user before the external run. Reserve the dated results section for observations.
 - **On return.** Open the indexed report first. Check the actual batch, units, reference, conditions and any deviations from the design. Append dated observations and assessment to that same report, update its status and the corresponding index entry, and run the goal check again before choosing the next test. Keep the pre-run design intact. Append corrections with their basis. Give a changed design its own report linked to the predecessor. For historical data without a recoverable prediction, mark the record exploratory and date the analysis honestly.
 - **Across computers.** Share the idea page, index, stage reports and their selected vault attachments. A path alias resolves a local copy. Keep the measured or calculated values, units, reference, batch ID, uncertainty (or unknown) and key conditions in the report itself so another computer can use the result. Cite previous verified reports as historical evidence. If a new comparison requires an absent original, identify the machine/batch and smallest missing file, qualify that comparison and finish the supported local analysis. New full calculations are run by the user.
 - **Files and links.** Use a sibling `<report-stem>/` for selected attachments and relative links from the report. Store the originating machine and path as plain text, with hashes for selected files. Resolve every local link within the vault. Keep `@exp/…` as a conversation/CLI address or inline code, and use resolving document-relative links for saved navigation. Stage reports support the idea. A formal experiment with a target claim keeps its existing page and graph identity; cross-link its supporting report.

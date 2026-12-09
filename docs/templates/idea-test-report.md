@@ -1,4 +1,4 @@
-# {{test title}}
+# {{subject, tested change or comparison, and observable}}
 
 **Idea and objective revision** — {{idea link and dated objective}}
 
@@ -6,9 +6,9 @@
 
 ## Design (YYYY-MM-DD)
 
-- Stage milestone and decision this test informs — {{milestone and decision}}
+- Test objective — {{question this comparison answers, stage milestone and decision it informs}}
 - Prediction and comparator — {{objects, conditions, fixed and varied inputs, baseline}}
-- Observable and reference — {{quantity, unit, reference and uncertainty needed}}
+- Analysis plan — {{observable, reference, units, matching rule, signed comparison and uncertainty needed}}
 - Outcome criteria — {{what would support, contradict or leave the prediction unresolved}}
 - Value to the final objective — {{what we would do differently under each outcome, including any prerequisite this would establish}}
 - Execution and required evidence — {{procedure, inputs, outputs to retain, resource constraints}}
@@ -20,8 +20,8 @@ Append one dated entry per assessment. Include batch ID, originating machine, ac
 | Object · condition | Reference | Observed value | Signed difference · unit | Uncertainty and basis |
 |---|---|---|---|---|
 
-{{interpretation, limitations, and dependencies unavailable on this machine}}
+{{assessment against the pre-run criteria, exceptions, competing explanations and limits from unavailable evidence}}
 
-## Decision and next test
+## Dated conclusion and decision
 
-{{which milestone or decision changed, what remains open and the smallest test that could distinguish the remaining alternatives}}
+{{finding and scope, supporting report section or batch, milestone reached or still open, decision and any next comparison that could change it}}

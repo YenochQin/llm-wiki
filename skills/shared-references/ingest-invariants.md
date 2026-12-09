@@ -25,8 +25,8 @@ These invariants always hold, in every phase, in every ingest-family skill. A ph
 ## 3. Slug derivation
 
 - **Paper pages**: use `metadata.paper_slug` from `tools/fetch_zotero_metadata.py` when non-empty; else the prepared source frontmatter `paperSlug`/`sourceSlug` when non-empty. Only when neither exists, fall back to `tools/research_wiki.py paper-slug "<title>" --citation-key "<key-or-empty>" --authors "<authors>" --year "<year>" --bibtex "<bibtex-or-empty>"` (which yields `author_year_veryshorttitle`).
-- **Non-paper pages** (concepts, claims, people, topics, ideas, experiments, outputs): `tools/research_wiki.py slug "<title>"`.
-- Never hand-craft a slug.
+- **Experiment pages** follow the [experiment document slug convention](../../docs/idea-data-archive.md#experiment-document-slugs).
+- **Other non-paper pages** (concepts, claims, people, topics, ideas, outputs): derive the slug with `tools/research_wiki.py slug "<title>"`.
 - Collisions: see `.claude/skills/ingest/references/error-handling.md`. A paper slug colliding with a *different* paper → stop and report. A concept/claim slug colliding with a different existing page within one ingest → numeric suffix via the tool's built-in handling.
 
 ## 4. LaTeX

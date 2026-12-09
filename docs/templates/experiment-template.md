@@ -1,6 +1,6 @@
 ---
 title: "{{title}}"
-slug: "{{slug}}"
+slug: "{{subject}}-{{factor-or-comparison}}-{{observable}}"
 status: planned
 target_claim: ""
 hypothesis: ""
@@ -33,14 +33,26 @@ remote:
 
 ## Objective
 
+{{question about the target claim, prediction, and decision this test informs}}
+
 ## Setup
+
+{{system, comparator, varied factor, fixed conditions and inputs}}
 
 ## Procedure
 
+{{observable, units, reference, analysis method and criteria for support, contradiction or an inconclusive result}}
+
 ## Results
 
+{{dated observations, actual conditions, deviations, batch and evidence links}}
+
 ## Analysis
+
+{{matched comparisons, signed differences, uncertainties, exceptions and assessment against the design}}
 
 ## Claim Updates
 
 ## Follow-up
+
+{{dated conclusion, scope, unresolved alternatives and decision}}

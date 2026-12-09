@@ -145,6 +145,7 @@ Choose a skill here, then read its `SKILL.md` and only the references relevant t
 | Explore & maintain | `/llm-review` | [SKILL.md](skills/llm-review/SKILL.md) | manual |
 | Explore & maintain | `/api-review` | [SKILL.md](skills/api-review/SKILL.md) | manual (review an artifact and relevant wiki context via a configured model API) |
 | Research cycle | `/ideate` | [SKILL.md](skills/ideate/SKILL.md) | research, rank objectives, choose and scope a proposal |
+| Research cycle | `/exp` | [SKILL.md](skills/exp/SKILL.md) | design a test, analyze returned data, or summarize evidence across tests |
 | Research cycle | `/idea-check` | [SKILL.md](skills/idea-check/SKILL.md) | read-only assessment of a test or stage against the final objective |
 | Research cycle | `/refine` | [SKILL.md](skills/refine/SKILL.md) | manual |
 | Research cycle | `rcsfs-config-optimize` | [SKILL.md](skills/rcsfs-config-optimize/SKILL.md) | automatic or `$rcsfs-config-optimize` (review or edit an existing `rcsfs.toml`) |
@@ -166,8 +167,8 @@ Calculation and experiment plans are developed through conversation around your 
 ## Continuing an idea across chats and machines
 
 1. Start with `/ideate <topic>`. Review the wiki and literature findings, choose among the ranked objectives, then agree the qualitative completion criterion and stages. The accepted brief lives in the idea page.
-2. Say “Start implementation of <slug> and record the first test design.” This creates the idea's stage directory structure and index. Use `@exp/<slug>/` in a later chat to resume from that index. Share the idea and its experiment directory across machines, including report attachments.
-3. Say “Read the design at `@exp/<slug>/<NN-stage>/YYYY-MM-DD-<test-slug>.md`; the new results are at <local path>. Analyze them and append the outcome.” The report holds the pre-run criteria and the dated observations; the index points to it.
+2. Ask `/exp Start implementation of <idea-slug> and record the first test design.` Use `@exp/<idea-slug>/` in a later chat to resume from the index. The [report naming convention](docs/idea-data-archive.md#experiment-document-slugs) identifies the subject, comparison and observable.
+3. Ask `/exp Analyze the returned data at <local path> against <indexed report> and append the outcome.` To summarize a stage, ask `/exp Summarize stage <NN-stage> of @exp/<idea-slug>/ and record the decision in the index.`
 4. Ask `/idea-check <slug> Does this comparison change what we do next?` for an evidence-based decision about continuing, redesigning or deferring the test. See the [implementation and evidence workflow](docs/idea-data-archive.md).
 
 ## Source grounding

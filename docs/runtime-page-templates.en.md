@@ -267,6 +267,8 @@ remote:
 
 Body sections: `## Objective` / `## Setup` / `## Procedure` / `## Results` / `## Analysis` / `## Claim updates` / `## Follow-up`
 
+For a new experiment, derive the page stem and YAML slug from the [experiment document slug convention](idea-data-archive.md#experiment-document-slugs).
+
 Experiment storage is independent of `wiki_root`; graph node ids remain `experiments/{experiment-slug}`. Every experiment requires a resolving `target_claim`. Assess user-reported results through iterative conversation, distinguishing observations, interpretation, limitations, and open questions. Archive new idea data under the [batch and prediction-index contract](idea-data-archive.md). Keep the idea-scoped index distinct from a formal experiment entity. When updating claim or idea pages, preserve provenance and reverse links.
 
 ### claims/{claim-slug}.md

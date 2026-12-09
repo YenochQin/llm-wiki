@@ -142,6 +142,8 @@ For an authorized, nonempty `write_selection`, read [references/recording.md](re
 
 Return an IDEA_REPORT using [references/report-format.md](references/report-format.md), including when no pages were saved. Distinguish saved proposed/failed pages from report-only candidates, actual scores from absent checks, and recorded/partial/awaiting-selection/missing-input outcomes. Report actual paths and counts, never assumed persistence.
 
+Once the user requests implementation of the agreed brief, use [exp](../exp/SKILL.md) to design the first test against its milestone and completion criterion.
+
 ## Source grounding
 
 This skill generates durable content, so it follows the shared **Source Grounding Discipline** — see `skills/shared-references/source-grounding.md`.
