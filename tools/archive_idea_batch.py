@@ -10,6 +10,9 @@ from pathlib import Path
 
 from _paths import DEFAULT_CONFIG_PATH, load_paths, require_idea_directory
 
+MANIFEST_NAME = "manifest.json"
+ROOT_LAYOUT = "batch-root"
+
 
 def file_digest(path):
     digest = hashlib.sha256()
@@ -19,11 +22,13 @@ def file_digest(path):
     return digest.hexdigest()
 
 
-def inventory(directory):
+def inventory(directory, *, omit_manifest=False):
     files = {}
     for path in sorted(directory.rglob("*")):
         if path.is_symlink() or not (path.is_dir() or path.is_file()):
             raise ValueError(f"archive requires regular files and directories: {path}")
+        if omit_manifest and path == directory / MANIFEST_NAME and path.is_file():
+            continue
         if path.is_file():
             files[path.relative_to(directory).as_posix()] = file_digest(path)
     if not files:
@@ -42,27 +47,37 @@ def archive(paths, idea, batch, source):
     if not source.is_dir() or target.is_relative_to(source) or source.is_relative_to(target):
         raise ValueError("supply a source directory separate from the destination batch")
     files = inventory(source)
-    manifest = {"idea": idea, "batch": batch, "sha256": files}
+    legacy_manifest = {"idea": idea, "batch": batch, "sha256": files}
+    manifest = {**legacy_manifest, "layout": ROOT_LAYOUT}
 
     def verify_existing():
-        manifest_file = target / "manifest.json"
-        archived = target / "files"
-        if (manifest_file.is_symlink() or archived.is_symlink() or not manifest_file.is_file()
-                or json.loads(manifest_file.read_text(encoding="utf-8")) != manifest
-                or inventory(archived) != files):
-            raise ValueError(f"existing batch differs; preserve it and choose a new batch ID: {target}")
+        difference = f"existing batch differs; preserve it and choose a new batch ID: {target}"
+        manifest_file = target / MANIFEST_NAME
+        if manifest_file.is_symlink() or not manifest_file.is_file():
+            raise ValueError(difference)
+        recorded = json.loads(manifest_file.read_text(encoding="utf-8"))
+        if recorded == manifest:
+            matches = inventory(target, omit_manifest=True) == files
+        elif recorded == legacy_manifest:
+            archived = target / "files"
+            matches = not archived.is_symlink() and inventory(archived) == files
+        else:
+            matches = False
+        if not matches:
+            raise ValueError(difference)
         return "already archived", target, len(files)
 
     if target.exists():
         return verify_existing()
+    if (source / MANIFEST_NAME).exists():
+        raise ValueError(f"{MANIFEST_NAME} is reserved at the batch root; stage source manifests in a subdirectory")
     target.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=target.parent, prefix=".import-") as tmp:
         staged = Path(tmp) / "batch"
-        staged.mkdir()
-        shutil.copytree(source, staged / "files", symlinks=True)
-        if inventory(staged / "files") != files or inventory(source) != files:
+        shutil.copytree(source, staged, symlinks=True)
+        if inventory(staged) != files or inventory(source) != files:
             raise ValueError("file inventory changed during copy; retry with stable inputs")
-        (staged / "manifest.json").write_text(
+        (staged / MANIFEST_NAME).write_text(
             json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         try:
             staged.rename(target)

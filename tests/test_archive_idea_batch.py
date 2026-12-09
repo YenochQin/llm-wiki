@@ -1,5 +1,6 @@
 import json
 import sys
+from hashlib import sha256
 from pathlib import Path
 
 import pytest
@@ -18,7 +19,8 @@ def test_archive_requires_an_idea_and_preserves_old_bytes(tmp_path):
     paths = load_paths(config_path=config, project_root=code)
     source = tmp_path / "observations"
     source.mkdir()
-    (source / "result").write_text("first")
+    (source / "data").mkdir()
+    (source / "data/result").write_text("first")
     with pytest.raises(ValueError, match="no existing wiki idea"):
         archive(paths, "example", "pilot", source)
     assert not data.exists()
@@ -34,14 +36,39 @@ def test_archive_requires_an_idea_and_preserves_old_bytes(tmp_path):
         resolve_runtime_path("@idea-data/example/../other", paths, role="test")
     status, target, count = archive(paths, "example", "pilot", source)
     assert (status, count) == ("archived", 1)
-    assert (target / "files/result").read_text() == "first"
-    assert "result" in json.loads((target / "manifest.json").read_text())["sha256"]
+    assert (target / "data/result").read_text() == "first"
+    assert "data/result" in json.loads((target / "manifest.json").read_text())["sha256"]
     assert archive(paths, "example", "pilot", source)[0] == "already archived"
-    (source / "result").write_text("second")
+    (source / "data/result").write_text("second")
     with pytest.raises(ValueError, match="existing batch differs"):
         archive(paths, "example", "pilot", source)
-    assert (target / "files/result").read_text() == "first"
+    assert (target / "data/result").read_text() == "first"
     assert "[data]" in toml_paths_payload(config, vault / "wiki", vault / "raw")
+
+
+def test_archive_retries_legacy_batches_and_reserves_root_manifest(tmp_path):
+    code, vault, data, source = (tmp_path / name for name in ("code", "vault", "data", "source"))
+    code.mkdir()
+    source.mkdir()
+    config = code / "paths.toml"
+    config.write_text(f'[wiki]\nroot_dir = "{vault.as_posix()}"\n'
+                      f'[data]\ndata_dir = "{data.as_posix()}"\n')
+    paths = load_paths(config_path=config, project_root=code)
+    (vault / "wiki/ideas").mkdir(parents=True)
+    (vault / "wiki/ideas/example.md").touch()
+    target = data / "example/batches/legacy"
+    (target / "files").mkdir(parents=True)
+    for path in (target / "files/manifest.json", source / "manifest.json"):
+        path.write_bytes(b"source manifest")
+    (target / "manifest.json").write_text(json.dumps({
+        "idea": "example", "batch": "legacy", "sha256": {
+            "manifest.json": sha256(b"source manifest").hexdigest(),
+        },
+    }))
+    assert archive(paths, "example", "legacy", source) == ("already archived", target, 1)
+    with pytest.raises(ValueError, match="reserved at the batch root"):
+        archive(paths, "example", "new", source)
+    assert not (target.parent / "new").exists()
 
 
 @pytest.mark.parametrize("experiment_key", ["experiment", "experiments", "experiences"])
