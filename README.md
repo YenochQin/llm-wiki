@@ -147,6 +147,7 @@ Choose a skill here, then read its `SKILL.md` and only the references relevant t
 | Research cycle | `/ideate` | [SKILL.md](skills/ideate/SKILL.md) | research, rank objectives, choose and scope a proposal |
 | Research cycle | `/idea-check` | [SKILL.md](skills/idea-check/SKILL.md) | read-only assessment of a test or stage against the final objective |
 | Research cycle | `/refine` | [SKILL.md](skills/refine/SKILL.md) | manual |
+| Research cycle | `rcsfs-config-optimize` | [SKILL.md](skills/rcsfs-config-optimize/SKILL.md) | automatic or `$rcsfs-config-optimize` (review or edit an existing `rcsfs.toml`) |
 | Produce | `/paper-plan` | [SKILL.md](skills/paper-plan/SKILL.md) | manual |
 | Produce | `/paper-draft` | [SKILL.md](skills/paper-draft/SKILL.md) | manual |
 | Produce | `/survey` | [SKILL.md](skills/survey/SKILL.md) | manual |

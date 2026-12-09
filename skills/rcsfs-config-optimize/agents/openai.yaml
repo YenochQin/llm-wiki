@@ -1,0 +1,4 @@
+interface:
+  display_name: "rCSFs Configuration Optimization"
+  short_description: "Tune rCSFs correlation and active-space limits"
+  default_prompt: "Use $rcsfs-config-optimize to audit my rcsfs.toml, map the target correlation channels to its branches, and recommend per-parity generation limits."
