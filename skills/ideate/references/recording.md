@@ -43,10 +43,10 @@ Read this reference only after Phase 5 has an authorized, nonempty write selecti
    1-2 sentences stating the testable proposition.
 
    ## Approach sketch
-   3-5 sentences on the proposed method. Cite each borrowed component through an existing wiki page or a linked external source from the ledger. Distinguish source-backed facts from the new hypothesis.
+   Record the agreed stages, each milestone's evidence and decision, the baseline, first discriminating test and dependencies. Cite borrowed methods through an existing wiki page or linked external source. Identify which inputs and resources remain unverified.
 
    ## Expected outcome
-   What success looks like (metric / claim status change), plus the Phase 4 novelty & review summary:
+   Record the dated final objective, scope, deliverable, qualitative completion criterion and what would leave it unmet or unresolved. Include a numerical threshold only when agreed or sourced. Keep the Phase 4 novelty & review summary separate from the completion criterion:
    - Novelty score: N/5 — <one-line reason from /novelty>
    - Review score: M/10 — <one-line summary from /llm-review>
    Use `not run`, `unverified`, or `not selected for validation` instead of a score when that assessment is absent; proposal status does not mean experimental validation.

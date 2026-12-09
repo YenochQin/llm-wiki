@@ -18,14 +18,28 @@ date_resolved: ""
 
 ## Motivation
 
+{{closest prior work, evidence of the gap, and scientific significance}}
+
 ## Hypothesis
 
-## Approach Sketch
+{{testable proposition or alternatives and their scope}}
 
-## Expected Outcome
+## Approach sketch
+
+| Stage ID and purpose | Comparison and inputs | Milestone evidence | Decision it enables |
+|---|---|---|---|
+| {{01-stage}} | {{baseline, first test, dependencies}} | {{observable}} | {{decision}} |
+
+## Expected outcome
+
+**Final objective (YYYY-MM-DD)** — {{scope and scientific deliverable}}
+
+**Completion criterion** — {{evidence that would meet the qualitative goal, leave it unmet, or leave it unresolved}}
 
 ## Risks
 
-## Pilot Results
+{{main feasibility limitation, missing resources and alternative explanation}}
 
-## Lessons Learned
+## Pilot results
+
+## Lessons learned

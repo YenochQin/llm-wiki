@@ -5,6 +5,7 @@ root_dir = "~/Documents/ResearchWiki"
 # Knowledge always lives in root_dir/wiki.
 # true enables root_dir/<key>; false or omission disables it.
 experiment = true
+# For a vault using experiences/ or experiments/, use that key instead.
 # For an existing paper_drafts directory, replace this line with paper_drafts = true.
 paper_draft = true
 beamer = false

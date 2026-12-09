@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import os
 import re
+from collections.abc import Collection
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -103,9 +104,10 @@ def _absolute_config_path(value: Any, name: str) -> Path:
     return expanded.resolve()
 
 
-def _experiment_directory_name(directories: dict[str, Path]) -> str:
-    if "experiments" in directories and "experiment" not in directories:
-        return "experiments"
+def _experiment_directory_name(names: Collection[str]) -> str:
+    for name in ("experiment", "experiments", "experiences"):
+        if name in names:
+            return name
     return "experiment"
 
 
@@ -124,7 +126,7 @@ def _toml_roots(cfg: dict[str, Any]) -> tuple[Path | None, dict[str, Path], dict
         "wiki_root": "wiki",
         "raw_root": "raw",
         "paper_root": "paper_draft" if "paper_draft" in wiki else "paper_drafts",
-        "experiment_root": "experiment" if "experiment" in wiki else "experiments",
+        "experiment_root": _experiment_directory_name(wiki),
         "output_root": "output" if "output" in wiki else "outputs",
     }
     roots = {key: directories[name] for key, name in names.items() if name in directories}
@@ -339,7 +341,7 @@ def resolve_runtime_path(
         if alias == "@directory":
             name, separator, suffix = suffix.partition("/")
             base = require_directory(paths, name)
-        elif alias in {"@idea-data", "@idea-experiments"}:
+        elif alias in {"@idea-data", "@idea-experiments", "@exp"}:
             slug, separator, suffix = suffix.partition("/")
             base = require_idea_directory(paths, slug, data=alias == "@idea-data")
         elif alias in {"@paper-root", "@configured-papers"}:

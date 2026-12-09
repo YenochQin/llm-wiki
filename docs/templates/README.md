@@ -22,6 +22,7 @@ time.
 
 ## Adjacent Templates
 
+- `idea-test-report.md` -> `@exp/<idea-slug>/<NN-stage>/YYYY-MM-DD-<test-slug>.md` for the design and dated results of one test
 - `source-template.md` -> manual notes/web source records
 - `synthesis-template.md` -> higher-level synthesis notes or outputs
 - `personal-writing-template.md` -> drafts and personal argument notes

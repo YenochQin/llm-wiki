@@ -1,6 +1,6 @@
 ---
 name: ideate
-description: Use when the user wants to generate new research ideas or directions grounded in the wiki and external literature — for example asking what to work on next or for ideas around a given topic.
+description: Develop a research idea through wiki and literature search, compare objectives by significance and difficulty, then scope the user's choice into a project proposal.
 argument-hint: "[research-direction-or-topic] [--max-ideas N] [--skip-validation] [--auto]"
 ---
 
@@ -9,7 +9,7 @@ argument-hint: "[research-direction-or-topic] [--max-ideas N] [--skip-validation
 > Generates high-quality research ideas through a 5-phase pipeline, grounded in the wiki knowledge base and external search.
 > Phase 1 scans the research landscape (wiki + web search + no-key literature search), Phase 2 generates ideas and challenges alternatives in the current agent,
 > Phase 3 applies a first-pass filter (feasibility + quick novelty check), Phase 4 performs deep validation (calls /novelty + /llm-review),
-> Phase 5 writes selected ideas within the total page budget, including selected eliminated ideas as anti-repetition memory; the report lists candidates that were not saved.
+> Phase 5 takes the user's choice through a proposal discussion and records the agreed objectives within the total page budget.
 
 ## Inputs
 
@@ -119,15 +119,23 @@ Apply deep validation to up to 3 surviving ideas from Phase 3. Record validation
    - If novelty_score <= 2 → downgrade to "modify needed"
    - If review_score <= 4 → downgrade to "major issues"
 
-4. Display the ranked candidates, validation gaps, and proposed write selection. Apply the same selection/write check in Phase 5 even when deep validation was skipped.
+4. Carry the validation evidence into the objective comparison below.
 
-### Phase 5: Write to Wiki
+### Phase 5: Choose the objective, agree the proposal, then record it
+
+**Selection turn.** After the wiki and external searches (also in fast mode), present a ranked table of *research objectives*. For each, state what would be learned, why it matters, the closest prior result and remaining gap with sources, and the main difficulty (data, method, compute or precision). Give separate high/medium/low judgments for significance and difficulty with reasons. Explain the ranking and trade-offs under the user's constraints. Treat the Phase 4 composite as supporting evidence. Label missing search coverage or uncertain feasibility and allow the conclusion that none merits pursuing.
+
+In ordinary interactive use, end this turn by inviting the user to choose by rank, combine or revise objectives, or decline them all. Wait for the choice before developing an implementation plan. A general request to generate ideas does not choose the top row. Carry forward explicit choices already made; show how a combined or revised objective changes the evidence for pursuing it.
+
+**Proposal turn.** For each chosen proposed objective, draft the project brief using the idea section of [the page contract](../../docs/runtime-page-templates.en.md#ideasidea-slugmd). Discuss material open decisions with the user, especially the qualitative completion criterion and what evidence distinguishes success, failure and an inconclusive result. Present the brief for acceptance or revision before saving. An explicit instruction to save the agreed brief suffices. Preserve the agreed scope and the original evidence gaps. A changed research question may need a focused search of its own.
+
+An explicitly supplied `--auto` delegates selection and scoping, so show both the ranking and the resulting brief without pausing. Identify agent-chosen criteria and unresolved assumptions. Never infer `--auto` from a generic request. `--skip-validation` skips Phase 4 only.
 
 Select what can be saved before creating any pages:
 
-- Build a deduplicated `write_selection` with at most `N = --max-ideas` new idea pages across all statuses. Prioritize ranked proposed ideas, then use remaining slots for eliminated ideas with specific, source-backed rejection reasons. Fewer than N is valid.
+- Build a deduplicated `write_selection` from the user's choices, with at most `N = --max-ideas` new idea pages across all statuses. In delegated selection, prioritize ranked proposed ideas, then consider eliminated ideas with specific, source-backed rejection reasons. Fewer than N is valid.
 - List every unselected candidate and its reason in the report as `report-only`; do not claim it was added to persistent failure memory. If all candidates were eliminated, select at most N failed pages. Do not overwrite an existing idea or evade the cap through another writer.
-- With `--auto` or an existing user instruction authorizing this selection, proceed without asking again. Otherwise show the concrete selection for confirmation/adjustment before writing; report `awaiting-selection` while it is pending. Skipping validation does not bypass this check.
+- The accepted brief and selected pages bound the write. Include an eliminated idea only when its persistence was also selected or delegated. Use `awaiting-selection` or `awaiting-brief` during the corresponding discussion. A decline ends with a report and no write.
 - Before drafting page structure, open `docs/runtime-page-templates.en.md` (§ideas). Preserve the canonical fields and body sections. If no supported candidates or no authorized selection is available, return the report without page writes, rebuilds, or a write log.
 
 For an authorized, nonempty `write_selection`, read [references/recording.md](references/recording.md) before writing selected proposed/failed pages, computing priority, adding valid graph edges, rebuilding derived files, or logging. The total cap and selection check above apply to every write; external sources remain ordinary links and absent validation scores remain unset.

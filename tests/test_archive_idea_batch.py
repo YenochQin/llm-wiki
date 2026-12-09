@@ -44,7 +44,7 @@ def test_archive_requires_an_idea_and_preserves_old_bytes(tmp_path):
     assert "[data]" in toml_paths_payload(config, vault / "wiki", vault / "raw")
 
 
-@pytest.mark.parametrize("experiment_key", ["experiment", "experiments"])
+@pytest.mark.parametrize("experiment_key", ["experiment", "experiments", "experiences"])
 def test_idea_aliases_use_only_toml_paths(tmp_path, monkeypatch, experiment_key):
     code, vault, data = (tmp_path / name for name in ("code", "vault", "data"))
     code.mkdir()
@@ -60,6 +60,9 @@ def test_idea_aliases_use_only_toml_paths(tmp_path, monkeypatch, experiment_key)
     paths = load_paths(config_path=config, project_root=code)
     index = resolve_runtime_path("@idea-experiments/example/index.md", paths, role="test")
     assert index == vault / experiment_key / "example/index.md"
+    assert resolve_runtime_path("@exp/example/", paths, role="test") == index.parent
+    report = "01-baseline/2026-12-09-control.md"
+    assert resolve_runtime_path(f"@exp/example/{report}", paths, role="test") == index.parent / report
     assert resolve_runtime_path("@idea-data/example", paths, role="test") == data / "example"
     assert not (vault / experiment_key).exists()
     initialize_directories(paths)

@@ -99,7 +99,7 @@ content root. If the respective singular key is absent, an explicitly enabled
 `experiments` or `outputs` key selects the corresponding plural directory.
 An explicit singular `false` disables that root. Reading config is read-only;
 `resolve_path_alias.py --create-dirs` explicitly creates all enabled directories.
-The [idea data workflow](idea-data-archive.md) reads the idea and resolves its index under the TOML-configured vault. The index uses the enabled experiment directory, with the singular directory taking precedence when both are enabled. Archiving uses the separate `[data].data_dir`.
+The [idea data workflow](idea-data-archive.md) reads the idea and opens its stage and prediction index at `@exp/<slug>/index.md` in the TOML-configured vault. For idea-scoped records, use the first enabled key in the order `experiment`, `experiments`, `experiences`. Keep the current spelling on machines sharing a vault. `@exp/<slug>/<NN-stage>/<report>.md` resolves a report directly. Archiving uses the separate `[data].data_dir`.
 Custom keys such as `beamer = true` resolve through `@directory/beamer`. Resolve
 `@experiment-root` and `@output-root` before accessing them; an unused root does
 not block a wiki-only operation. Retired `@configured/experiments/...` and

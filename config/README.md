@@ -80,6 +80,7 @@ Changing a boolean never moves or deletes existing files.
 | `root_dir` | `wiki_root`, `@configured` | `<root_dir>/wiki` |
 | `experiment = true` | `experiment_root`, `@experiment-root` | `<root_dir>/experiment` |
 | `experiments = true` | `experiment_root`, `@experiment-root` | `<root_dir>/experiments` (when `experiment` is omitted) |
+| `experiences = true` | `experiment_root`, `@experiment-root` | `<root_dir>/experiences` (when both older spellings are omitted) |
 | `[data].data_dir` | `data_root`, `@data-root` | Independent idea data archive |
 | `paper_draft = true` | `paper_root`, `@paper-root` | `<root_dir>/paper_draft` |
 | `paper_drafts = true` | `paper_root`, `@paper-root` | `<root_dir>/paper_drafts` (when `paper_draft` is omitted) |
@@ -100,7 +101,7 @@ directories, including arbitrary keys, run:
 uv run python -X utf8 tools/resolve_path_alias.py --create-dirs --json
 ```
 
-Use the [idea data workflow](../docs/idea-data-archive.md) when a conversation reads new results. `@idea-data/<slug>` and `@idea-experiments/<slug>` check the idea under `[wiki].root_dir/wiki/ideas`. The archive uses `[data].data_dir`; an omitted or empty value disables it. The idea index uses whichever experiment directory is enabled by `[wiki]`, with the singular name taking precedence if both are enabled. These aliases use the TOML paths independently of legacy root overrides.
+Use the [idea data workflow](../docs/idea-data-archive.md) when a conversation designs a test or reads results. `@exp/<slug>/` and `@idea-experiments/<slug>/` resolve to the same idea directory and accept a stage/report suffix. Both require an existing page under `[wiki].root_dir/wiki/ideas`. Use the same directory spelling on machines sharing a vault. Idea aliases use the first **enabled** key in the order `experiment`, `experiments`, `experiences`. For the formal `@experiment-root` the first **declared** key controls the root, including an explicit `false` disabling it. `@idea-data/<slug>` uses the independent `[data].data_dir` archive; an omitted or empty value disables that archive. These idea aliases use TOML paths independently of legacy root overrides.
 
 For read-only resolution, omit `--create-dirs`:
 

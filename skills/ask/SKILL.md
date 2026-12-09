@@ -51,6 +51,8 @@ uv run python -X utf8 tools/resolve_path_alias.py '@configured'
 
 ### Step 2: Retrieve Relevant Pages
 
+For a question about the value or direction of an experiment, use the [idea-check criteria](../idea-check/SKILL.md) against the idea and its indexed design/results. An `@exp/<slug>/` reference selects that idea's experiment index.
+
 1. Match question keywords and entities against the available catalog, context, page filenames, titles, and content.
 2. Rank relevant pages and read at most 15 full pages. Search additional page text selectively when needed.
 3. For relationship questions, read relevant existing graph edges and page links. If graph files are absent, use the page links and disclose coverage limits.

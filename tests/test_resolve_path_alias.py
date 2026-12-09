@@ -97,6 +97,40 @@ class ResolvePathAliasTests(unittest.TestCase):
         self.assertFalse(data["used_config"])
         self.assertEqual(data["paths"]["@configured"], str(self.root / "environment-vault"))
 
+    def test_exp_opens_the_report_in_each_local_vault(self):
+        report = "01-baseline/2026-12-09-control.md"
+        alias = f"@exp/example/{report}"
+        for machine in ("first", "second"):
+            vault = self.root / machine
+            self.configure(root=vault, experiences=True)
+            (vault / "wiki/ideas").mkdir(parents=True)
+            (vault / "wiki/ideas/example.md").touch()
+            path = vault / "experiences/example" / report
+            path.parent.mkdir(parents=True)
+            path.write_text(machine)
+            code, data = self.resolve(alias, "@experiment-root")
+            self.assertEqual(code, 0, data)
+            self.assertEqual(data["paths"]["@experiment-root"], str(vault / "experiences"))
+            self.assertEqual(Path(data["paths"][alias]).read_text(), machine)
+            (path.parent / "outside").symlink_to(self.project, target_is_directory=True)
+            for bad in ("@exp", "@exp/missing/", "@exp/example/../other",
+                        "@exp/example/01-baseline/outside/file"):
+                self.assertEqual(self.resolve(bad)[0], 2, bad)
+        self.configure(root=vault, experiences=False)
+        for disabled in (alias, "@idea-experiments/example", "@experiment-root"):
+            self.assertEqual(self.resolve(disabled)[0], 2, disabled)
+
+    def test_exp_preserves_existing_index_directory_with_mixed_switches(self):
+        vault = self.root / "vault"
+        (vault / "wiki/ideas").mkdir(parents=True)
+        (vault / "wiki/ideas/example.md").touch()
+        self.configure(experiment=False, experiments=True, experiences=True)
+        aliases = ("@exp/example", "@idea-experiments/example")
+        code, data = self.resolve(*aliases)
+        self.assertEqual(code, 0, data)
+        self.assertEqual(data["paths"], dict.fromkeys(aliases, str(vault / "experiments/example")))
+        self.assertEqual(self.resolve("@experiment-root")[0], 2)
+
     def test_environment_override_takes_precedence_over_invalid_configured_root(self):
         self.configure(root=self.project)
         env = {**self.env, "LLM_WIKI_WIKI_ROOT": str(self.root / "vault")}

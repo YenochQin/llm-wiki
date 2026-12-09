@@ -1,6 +1,35 @@
 # Archiving data from an idea
 
-Use this workflow when a conversation reads new results or reviews historical material for an existing wiki idea. Assess the material before creating an archive or moving files. Apply the same selection criteria to supporting, contrary and inconclusive observations. An explicit read-only request takes precedence.
+Use this workflow to start implementation, design a test, or assess results for an existing idea. To develop a new objective, use [ideate](../skills/ideate/SKILL.md). An explicit read-only request takes precedence.
+
+## Start or resume implementation
+
+1. Resolve the idea page and its records on this machine before accessing them. For example, replace `my-idea` with the actual slug:
+
+   ```sh
+   uv run python -X utf8 tools/resolve_path_alias.py '@directory/wiki/ideas/my-idea.md' '@exp/my-idea/'
+   ```
+
+   In conversation, `@exp/<slug>/` opens the idea's `index.md` if present. A suffix selects a stage or report directly. Read the idea's dated final objective, the index and the relevant prior design/results before inspecting new outputs. For an existing flat index, follow its recorded paths. If the index is absent, check for existing records before concluding this is the first test.
+2. On the user's instruction to begin implementation, create the same-slug directory, its index, and one directory per agreed stage, e.g. `01-baseline/` and `02-model-comparison/`. Use a stable two-digit ordinal and descriptive lowercase slug. Record the stage ID, milestone, completion evidence and current status in the index. Link the idea and index in both directions and set a proposed idea to `in_progress` once the implementation record exists. Start from an existing index in place, preserving its prediction rows and working links. Proposal creation alone does not start implementation.
+3. Keep stage IDs stable when stages are deferred or additional stages are agreed. The index carries the stage map across computers, including stages whose empty directories have not synced. At an authorized write, create a missing stage directory as needed. Reuse existing records on retry. Preserve earlier reports in their recorded locations.
+
+Keep the idea link and objective revision at the top of `index.md`. Above the existing prediction assessment rows, use these columns for the stage map and test register:
+
+```markdown
+| Stage ID · purpose | Milestone · completion evidence | Status |
+|---|---|---|
+
+| Prediction ID · stage | Design date · report link | Status · latest assessment |
+|---|---|---|
+```
+
+## Record a test before and after execution
+
+- **Before execution.** Apply the [goal check](../skills/idea-check/SKILL.md) to the proposed design. In the stage directory create `YYYY-MM-DD-<test-slug>.md` from the [test report template](templates/idea-test-report.md), using the local design date. A genuinely distinct same-day test with the same slug takes the next free suffix (`-02`, `-03`, …). Link the report from the index with its stage, prediction ID and planned status. Save the prediction and decision criteria discussed with the user before the external run. Reserve the dated results section for observations.
+- **On return.** Open the indexed report first. Check the actual batch, units, reference, conditions and any deviations from the design. Append dated observations and assessment to that same report, update its status and the corresponding index entry, and run the goal check again before choosing the next test. Keep the pre-run design intact. Append corrections with their basis. Give a changed design its own report linked to the predecessor. For historical data without a recoverable prediction, mark the record exploratory and date the analysis honestly.
+- **Across computers.** Share the idea page, index, stage reports and their selected vault attachments. A path alias resolves a local copy. Keep the measured or calculated values, units, reference, batch ID, uncertainty (or unknown) and key conditions in the report itself so another computer can use the result. Cite previous verified reports as historical evidence. If a new comparison requires an absent original, identify the machine/batch and smallest missing file, qualify that comparison and finish the supported local analysis. New full calculations are run by the user.
+- **Files and links.** Use a sibling `<report-stem>/` for selected attachments and relative links from the report. Store the originating machine and path as plain text, with hashes for selected files. Resolve every local link within the vault. Keep `@exp/…` as a conversation/CLI address or inline code, and use resolving document-relative links for saved navigation. Stage reports support the idea. A formal experiment with a target claim keeps its existing page and graph identity; cross-link its supporting report.
 
 ## Decide what belongs to the idea
 
@@ -17,7 +46,7 @@ If verified references cover the batch, the prediction index can cite those sour
 
 ## Storage and identity
 
-1. Identify the existing `wiki/ideas/<slug>.md` and the result's source. Resolve `@idea-experiments/<slug>` when accessing the prediction index. The alias uses the enabled experiment directory under `[wiki].root_dir`. Resolve `@idea-data/<slug>` before reading or writing the data archive. An index that references verified originals elsewhere can be updated with the archive disabled. If several ideas fit and the originating idea is unclear, ask which owns the data. Create the experiment subdirectory only with its first real record.
+1. Identify the existing `wiki/ideas/<slug>.md` and the result's source. Resolve `@exp/<slug>` (also `@idea-experiments/<slug>`) when accessing the prediction index. The alias uses the configured experiment directory under `[wiki].root_dir`. Resolve `@idea-data/<slug>` before reading or writing the data archive. An index that references verified originals elsewhere can be updated with the archive disabled. If several ideas fit and the originating idea is unclear, ask which owns the data.
 2. Assign a stable batch ID, such as `2026-11-05-zn-841-as6`. Preserve the original observations, inputs, units, program/instrument version, model or calibration and original filenames. Include a dated source note with original locations and the prediction as it stood before seeing the results, when available. For data supplied as text, preserve the supplied data and its provenance. Identify unavailable inputs explicitly. For files spread across runs, stage only the files belonging to the batch, preserving distinct relative paths and recording where they came from.
 3. When the review calls for a copy, stage the selected files and their dependencies and pass that directory to `uv run python -X utf8 tools/archive_idea_batch.py <idea-slug> <batch-id> <source-directory>`. The tool copies its entire input and verifies file integrity. It cannot select scientifically relevant material. It stores files with their relative paths and a SHA-256 manifest under `@idea-data/<slug>/batches/<batch-id>/`. A retry with identical files verifies the existing batch. A change requires a new version with the previous batch ID, processing steps, exclusions and reason for the change. Retain anomalous observations. Keep the original and an independent backup; record the backup location or mark it unverified.
 4. Use a single `@idea-experiments/<slug>/index.md` as the prediction index. Link the idea and index to each other when first created. A batch can occur on several rows, and one prediction can reference several batches. Append dated assessments and link each revision to its predecessor. Write the assessment after verifying that its referenced or archived inputs are retrievable. A retry after an interrupted import should finish the missing index row without duplicating completed rows. Copy any externally stored files needed as clickable evidence into the report directory, record their original relative paths and hashes, and use vault-contained links. Reference the full external batch by its plain-text alias, batch ID and manifest.
@@ -39,7 +68,7 @@ Use one row per prediction, batch and condition in the index:
 |---|---|---|---|---|
 ```
 
-A batch report expands only the rows that need explanation. Give the original expectation, comparison conditions, results by object, uncertainty and deviations, then the strongest conclusion the evidence permits. State which mechanism remains open. Historical imports may retain their source directory layout and use a migration-date batch ID; label the original observation dates, missing dependencies and unavailable prior predictions separately.
+For new tests, use the stage report for expanded results and link it from each applicable index row. A historical batch can stay indexed directly when existing verified records cover it. Historical imports may retain their source directory layout and use a migration-date batch ID; label the original observation dates, missing dependencies and unavailable prior predictions separately.
 
 An index records observations for its idea. A formal experiment entity with a target claim continues to use the experiment page template and its documented graph identity. A session-stage snapshot remains a separate user-triggered operation.
 

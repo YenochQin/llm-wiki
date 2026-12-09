@@ -12,7 +12,7 @@ Read this reference when returning ranked ideas, write status, and validation ga
    - Phase 2: Generated {X} candidates (initial pass: {a}, alternatives: {b}; current agent)
    - Phase 3: {Y} survived initial filter (from {X})
    - Phase 4: Deep validation on top {Z}; review mode: {agent-local / self-review / not run}
-   - Outcome: {recorded / partial / awaiting-selection / needs-topic / source-unavailable / no-supported-candidates}
+   - Outcome: {recorded / partial / awaiting-selection / awaiting-brief / declined / needs-topic / source-unavailable / no-supported-candidates}
    - Phase 5: {P} proposed + {F} failed = {K} pages actually saved / {max-ideas} cap; {R} report-only candidates
    - Source/validation gaps: {exact missing evidence or assessments; never label missing checks passed}
 
@@ -20,10 +20,10 @@ Read this reference when returning ranked ideas, write status, and validation ga
 
    Use wikilinks only for saved/existing pages; unsaved candidates use plain titles. Scores are actual assessments or explicit `not run`/`unverified` labels.
 
-   | Rank | Idea | Novelty | Review | Gap Align | Status | Persistence |
-   |------|------|---------|--------|-----------|--------|-------------|
-   | 1 | [[saved-slug]] | 4/5 | 7/10 | +2 | proposed | saved |
-   | 2 | <unselected title> | 3/5 | unverified | +0 | candidate | report-only |
+   | Rank · objective | Significance · why | Closest evidence · open gap | Difficulty · limiting resource | Validation · gaps | Choice · persistence |
+   |---|---|---|---|---|---|
+
+   Explain the trade-off driving the ordering. Include actual novelty/review scores and gap alignment where available. At the proposal turn, show the selected brief and the user's outstanding decisions.
 
    ## Filtered Out
    | Idea | Reason | Persistence |

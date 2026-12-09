@@ -221,6 +221,13 @@ date_resolved: ""
 
 Body sections: `## Motivation` / `## Hypothesis` / `## Approach sketch` / `## Expected outcome` / `## Risks` / `## Pilot results` / `## Lessons learned`
 
+For a selected research objective, these sections form the project brief:
+
+- **Motivation / Hypothesis** — cite the closest prior result and remaining gap, explain the scientific payoff, and state the testable proposition or alternatives.
+- **Expected outcome** — date the agreed final objective. Name the object and scope, the intended deliverable, and the observable evidence that would meet the qualitative goal, leave it unmet, or leave it unresolved. Add a numerical threshold only if the user agreed one or a source warrants it.
+- **Approach sketch / Risks** — give ordered stages with stable IDs, milestones, comparisons, required inputs/resources, and the decision each stage enables. Identify the first discriminating test and the main feasibility limitation.
+- **Pilot results / Lessons learned** — cite actual dated reports as work proceeds. Retain dated earlier objectives and the reason for any user-approved revision. For a legacy idea, recover the objective from its existing text or ask for the missing criterion when it affects the decision.
+
 When `status: failed`, `failure_reason` must record the specific reason; it is persistent anti-repetition memory.
 
 ### @experiment-root/{experiment-slug}.md
