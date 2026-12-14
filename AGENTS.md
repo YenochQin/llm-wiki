@@ -1,81 +1,183 @@
-# llm-wiki — Runtime Rules
+# llm-wiki — Codex runtime rules
 
-> Personal research wiki; Codex runtime entrypoint. Maintain this file directly.
-> English skill specifications live in `skills/`; `.agents/skills` and `.claude/skills` link there. There are no language copies to synchronize.
+Maintain this file directly. English specifications live in `skills/`.
+`.agents/skills` and `.claude/skills` link there. No language copies need syncing.
+Use the [skill catalog](README.md#skills) to select a workflow. Read its
+`skills/<name>/SKILL.md` first and load references only when applicable.
 
-## Storage and source ownership
+## Task and permission boundaries
 
-- Machine-local paths use `config/paths.toml`: `[wiki].root_dir` is the vault; knowledge uses `root_dir/wiki`. Other `[wiki]` keys are booleans enabling same-named directories (`experiment`, `paper_draft`, `raw`, `output`, or custom keys such as `beamer`). False/omitted keys are disabled. `[zotero]` contains explicit `profile_dir` and `data_dir`; no OS/profile selection. Loading is read-only; `resolve_path_alias.py --create-dirs` explicitly initializes enabled directories.
-- Resolve only the external roots needed by the task: `wiki_root` for knowledge/logs, `experiment_root` for experiment records, `output_root` for reports/plans, `raw_root` for original inputs, `paper_root` for author manuscripts, and `[data].data_dir` (`@data-root`) for idea data. A missing required root is an error; an unused root does not block work. Never fall back to repository-local content directories. Maintained docs/templates and disposable tool caches/test fixtures remain repository assets.
-- `wiki/` and `raw/` in skills denote those external roots. Experiments and outputs use `@experiment-root` and `@output-root`; they are independent roots alongside wiki, not wiki subdirectories. Graph node ids such as `experiments/<slug>` remain stable logical identities; resolve them through the content-path helpers. Before content file operations (including tool writes), validate the needed aliases with `uv run python -X utf8 tools/resolve_path_alias.py ...`; it rejects missing or in-repository content roots. Use returned absolute paths for direct file operations; never create literal alias directories. Revalidate if configuration changes.
-- Cross-machine paths: resolve destinations from the current machine's configured root and the intended root-relative suffix. Treat absolute paths from another machine, old conversations, and existing documents as provenance, not write destinations; never strip a leading slash or drive prefix to reuse them as relative paths. Before writing, verify the absolute destination remains inside the intended resolved root. If alias resolution fails, stop the affected content operations and report the error; do not guess a replacement path.
-- Raw papers, notes, and web inputs are authoritative and read-only during preparation/ingest. `/edit` may add/delete explicitly requested raw targets, but must not rewrite existing raw contents. Prepared/copy sources belong under external `wiki/sources/`; PDFs stay under `raw/papers/`.
-- Manuscripts use `<paper_root>/<paper-id>/<YYYY-MM-DD-purpose>/`: stable undated topics with independent dated versions. Routine edits retain the selected draft/source filename; major restructuring or separate alternatives fork a sibling, preserving the parent. Keep figures, evidence, reviews, and history in that version.
+- Preserve user-supplied flags and values. Apply documented defaults or
+  derivations only. Leave other options unset or ask if needed. Infer internal
+  settings within scope.
+- During skill execution keep skills and runtime entrypoints read-only. Report
+  defects and continue independent work. Change specifications only on explicit request.
+- `/ask` is read-only. No saves, logs, initialization, catalog repairs or graph
+  rebuilds. Route requested changes to `/edit`. Default checks, audits, dry runs
+  and no-write modes never write or log. Explicit repair and report modes follow
+  their documented scope.
+- Use `/source-audit` for source fidelity and `/llm-review` for local critique.
+  Use `/api-review` only when the user requests sending the artifact and relevant
+  wiki context to the configured API. The user controls agent and model switching.
+  Identify self-review, incomplete checks and blockers.
+- Use the conversation language for replies unless asked otherwise. Formal wiki
+  pages and manuscripts default to English. Personal notes, reports and logs may
+  follow the conversation language. Preserve titles, names, metadata, BibTeX,
+  quotations, commands, paths, YAML keys, identifiers and citations in their original
+  form. Use `$...$` and `$$...$$` for math in content and llm-wiki replies.
 
-## Skill execution and permissions
+## Resolve paths before content operations
 
-- Read the selected `skills/<name>/SKILL.md` first, then its references only when their stated condition applies. Use the catalog below when choosing a skill; do not preload every skill or manual.
-- Treat skills and runtime entrypoints as read-only while executing a skill. Report defects and continue within safely executable scope; edit specifications only when the user explicitly requests skill/runtime changes.
-- User-facing flags and values are user-owned. Never invent, flip, or drop them based on repository state. Use omission defaults/derivations only when the skill documents them; otherwise leave unset or ask. Internal settings may be inferred within scope.
-- `/ask` is strictly read-only: no saved answers, logs, initialization, catalog repairs, or graph rebuilds. Requested saves/changes belong to `/edit`. Default checks/audits and dry-run/no-write modes do not write or log; explicit repair/report modes follow their documented scope.
-- Use `/source-audit` for source fidelity and `/llm-review` for artifact critique in the current agent. Use `/api-review` when the user requests sending an artifact and relevant wiki context to the configured model API. The user controls agent/model switching. Label self-review honestly and keep incomplete checks/blockers visible.
-- Calculations/experiments are planned and assessed through conversation; the user executes them externally. When reading new results or reviewing historical files for an idea, first assess relevance to a prediction, evidentiary value, duplication and reproducibility. Index qualifying observations, including negative and inconclusive results. Reference verified originals where sufficient and archive only the selected evidence and dependencies. Follow [the idea data workflow](docs/idea-data-archive.md) for storage, analysis, reporting and dated revisions. Create experiment subdirectories only for existing ideas. Explicit read-only modes stay read-only. Do not execute new calculations/experiments or compile LaTeX unless separately requested.
+Read [configuration](config/README.md) and [runtime operations](docs/runtime-directory-structure.en.md)
+when changing roots, backends, source preparation or machines. In local
+`config/paths.toml`, `[wiki].root_dir` defines the vault. Optional directories
+require enabled switches. Zotero uses explicit `profile_dir` and `data_dir`.
 
-- Develop new research objectives with [ideate](skills/ideate/SKILL.md). In interactive mode, compare wiki and external evidence, rank objectives by significance and difficulty, then let the user choose and agree to a project brief with a qualitative completion criterion.
-- For test design, returned-data analysis or a stage summary, use [exp](skills/exp/SKILL.md). On implementation start, follow the [idea workflow](docs/idea-data-archive.md#start-or-resume-implementation) for the index and agreed stages. In conversation, `@exp/<slug>/` selects the index and a report suffix selects its design and dated results. A standalone [idea-check](skills/idea-check/SKILL.md) assesses alignment read-only.
+| Content | Alias | Location |
+| --- | --- | --- |
+| Knowledge, prepared sources and logs | `@configured` | `root_dir/wiki` |
+| Original inputs | `@raw-root` | External raw directory |
+| Experiment records | `@experiment-root` | Independent experiment directory |
+| Reports and plans | `@output-root` | Independent output directory |
+| Author manuscripts | `@paper-root` | Independent manuscript directory |
+| Idea data | `@data-root` | `[data].data_dir` |
 
-## Explicit session-stage save
+1. From the repository root, validate only the aliases needed for the task,
+   including before tool writes. For example, to locate the knowledge tree:
 
-- `docs/templates/PROJECT_STATE.md` is a reusable blank template. Keep its placeholders intact; repository changes and session progress are not recorded in it. There is no automatically maintained project state file.
-- Trigger: only when the user directly instructs `保存本 session 的实施阶段`, read the template and save a snapshot of the current session's implementation stage. Quoting or discussing this phrase does not trigger a save. Task completion, milestones, session starts/resumptions, and environment switches do not trigger reading or maintaining a state document.
-- Destination: use the separate output file explicitly selected by the user for this session; if none is selected, ask for the destination before writing. Apply the external-root and alias-validation rules above to research outputs. Never use the template as the destination or create a repository state file by default. Reread an existing destination before updating it and preserve unrelated content.
-- Scope: retain the template's five sections and summarize only the selected session's objective, actual implementation progress, evidence, decisions, blockers, and at most three next actions. Record a timestamp with timezone; distinguish verified, preliminary, not run, and failed results. Mark unknown or unchecked information explicitly; omit secrets and chat transcripts. Saving does not authorize executing next actions, and further updates require another explicit trigger. Report the saved path or the actual blocker; never claim an unsuccessful save succeeded.
+   ```fish
+   uv run python -X utf8 tools/resolve_path_alias.py @configured
+   ```
 
-## Language and formatting
+2. Use returned absolute paths. Check existence for reads. Path loading is
+   read-only. Use `--create-dirs` only for requested initialization. On failure
+   stop affected operations and report the error. Never create literal alias
+   directories or fall back to repository-local content. An unused root cannot
+   block work. Keep maintained docs, templates, caches and test fixtures here.
+3. Resolve old paths from the current root and intended relative suffix.
+   Keep foreign absolute paths as provenance. Never strip a drive or leading
+   slash to construct a destination. Check containment after resolving symlinks
+   before writing. Revalidate after configuration changes.
+4. In skills, `wiki/` and `raw/` denote external roots. Resolve logical graph
+   IDs such as `experiments/<slug>` through `tools/_content.py`. Experiments and
+   outputs live outside the knowledge tree.
 
-- Respond in the user's conversation language unless asked otherwise. Formal wiki pages and manuscripts default to English unless the user requests another language; personal notes, run reports, and logs may follow the conversation language.
-- Preserve source-language titles, names, original metadata, BibTeX, and exact excerpts. Keep commands, paths, YAML keys, identifiers, and citations unchanged; bilingual terminology may clarify source-specific terms.
-- Use `$...$` for inline math and `$$...$$` for display math in generated content and conversational llm-wiki output.
+## Ingest and source grounding
 
-## Source grounding
+- Treat raw papers, notes and web inputs as authoritative and keep them
+  unchanged during preparation and ingest. Only `/edit` may add or
+  delete explicitly requested raw targets. Never rewrite raw contents.
+  PDFs stay under `raw/papers/`, prepared copies under `wiki/sources/`.
+- Use `/ingest-local-pdf` for local PDFs. `/ingest` accepts prepared MinerU
+  Markdown, an explicit canonical handoff or Zotero-located sources. `/init`
+  hands papers to `/ingest` sequentially using `.checkpoints/init-sources.json`
+  for order and paths.
+- Before creating or repairing sections, classification, fields, evidence or
+  BibTeX, read [page rules](docs/runtime-page-templates.en.md) and use the
+  [starter templates](docs/templates/README.md).
+- Apply the [grounding rules](skills/shared-references/source-grounding.md).
+  Trace substantive claims to retrievable evidence, including numbers, units,
+  signs, scope, mechanisms, causality and novelty. Mark gaps `unclear`, omit the
+  claim or record an open question. Never fill gaps from memory.
+- For new or rewritten paper pages, resolve the canonical prepared source even
+  if slugs differ. Render an Evidence Pack with `tools/evidence_pack.py` before
+  interpretation. Keep concept excerpts exact and claims source-anchored.
+- Run scoped `tools/grounding_lint.py` checks on every changed paper, concept
+  and claim page. Fix red findings or report a source-quality blocker. Never
+  downgrade a finding or declare a failed gate passed. Manually verify other content.
 
-- Before drafting/repairing page structure, fields, or sections, read `docs/runtime-page-templates.en.md`; it owns classification rules, Evidence Pack syntax, BibTeX placement, concept excerpts, and claim provenance. Use `docs/templates/` for starter files.
-- Every substantive statement must trace to retrievable evidence. Numbers, units, signs, causal/mechanistic wording, novelty/superlatives, and scope claims require direct support. If evidence is insufficient, write `unclear`, omit the assertion, or record an open question; never fill gaps from model memory.
-- Generated/rewritten paper pages require an Evidence Pack before interpretation, extracted from canonical prepared sources and rendered with `tools/evidence_pack.py`. Keep concept excerpts exact and claim evidence source-anchored. Page and source slugs may differ; resolve actual provenance rather than guessing by filename.
-- `/ingest` consumes prepared MinerU markdown, an explicit canonical handoff path, or Zotero-located sources; raw local PDFs use `/ingest-local-pdf`. `/init` prepares sources and hands papers to `/ingest` sequentially using `.checkpoints/init-sources.json` as the order/path authority.
-- Run the scoped `tools/grounding_lint.py` gate on every touched paper/concept/claim page. Fix red issues or report a source-quality blocker; never downgrade them or claim a passed gate. Manually ground other generated content; see the shared discipline below.
+## Research, experiments and manuscripts
 
-## High-precision atomic-structure research
+- For new objectives use [ideate](skills/ideate/SKILL.md). In interactive mode
+  compare wiki and external evidence, rank by significance and difficulty, and
+  let the user choose and agree to a brief with a qualitative completion criterion.
+- Use [exp](skills/exp/SKILL.md) for test design, returned results and stage
+  summaries. Follow the [idea workflow](docs/idea-data-archive.md#start-or-resume-implementation)
+  for the index and agreed stages. `@exp/<slug>/` selects the index. A report
+  suffix selects the design and dated results. [idea-check](skills/idea-check/SKILL.md)
+  independently assesses alignment read-only.
+- The user runs experiments externally. Do not start calculations, run experiments
+  or compile LaTeX unless separately requested. During authorized archival work,
+  assess prediction relevance, evidence quality, duplication and reproducibility.
+  Index all qualifying observations, including negative and inconclusive results.
+  Reference verified originals when sufficient. Follow the [data workflow](docs/idea-data-archive.md)
+  for selected evidence, dependencies, analysis, reports and dated revisions.
+  Create experiment subdirectories only for existing ideas.
+- For writing, follow [writing principles](skills/shared-references/academic-writing.md)
+  and [citation verification](skills/shared-references/citation-verification.md).
+  Use `<paper_root>/<paper-id>/<YYYY-MM-DD-purpose>/`. Preserve the chosen
+  filename for routine edits. Fork a sibling for major restructuring or alternatives.
+  Keep each version's figures, evidence, reviews and history together. Use the
+  [review protocol](skills/shared-references/review-protocol.md) for critique and reconciliation.
 
-- For atomic excitation energies and calculation plans, retrieve evidence from atomic-structure literature and implementations, with accuracy assessed against the user's cm$^{-1}$-scale requirements. Compare the relevant charge state, configurations, and $J$-resolved levels using consistent energy references; distinguish term centroids from individual fine-structure levels.
-- Exclude quantum-chemistry method studies and benchmarks (for example, CASSCF/CASPT2/RASPT2 studies), including their applications to isolated atoms, as the basis for recommending these atomic calculations. Shared physical concepts do not establish equivalent accuracy or a transferable implementation. Use such sources only when the user explicitly requests a cross-method comparison.
-- Require demonstrated absolute errors at the relevant accuracy scale before presenting a method as a validated solution. Converting eV or kcal/mol errors to cm$^{-1}$, meeting chemical-accuracy criteria, or observing a decrease in a calculated excitation energy does not establish the required atomic accuracy. When suitable atomic evidence is missing, state the gap rather than proposing further calculations from quantum-chemistry analogies.
+### High-precision atomic-structure research
+
+For excitation energies and calculation plans, consult atomic-structure literature
+and implementations. Match charge state, configurations, $J$ levels and energy
+references. Separate term centroids and fine structure. Require demonstrated
+absolute errors at the user's cm$^{-1}$ scale before claiming validation.
+A lower excitation energy, chemical accuracy or unit conversion alone is insufficient.
+
+Use quantum-chemistry method studies and benchmarks (including CASSCF, CASPT2 and RASPT2 applied
+to isolated atoms) only for explicitly requested cross-method comparisons.
+Do not infer transferable implementations or recommend calculations from those
+analogies. State gaps in atomic evidence.
+
+### Explicit session-stage save
+
+Only a direct instruction `保存本 session 的实施阶段` triggers a snapshot. Quotes,
+milestones, restarts and environment changes never trigger a save. There is no
+automatic state file.
+
+1. Read [the blank template](docs/templates/PROJECT_STATE.md) only on that trigger.
+   Leave it untouched. Use a separate user-selected destination for this session.
+   Ask if missing. Validate external output paths and reread existing files before
+   updating, preserving unrelated content.
+2. Keep all five sections, a timestamp with timezone, the selected session's goal,
+   progress, evidence, decisions, blockers and at most three next actions. Distinguish
+   verified, preliminary, unrun, failed and unknown items. Omit secrets and transcripts.
+3. Report the saved path or blocker. Saving grants no authority to execute next
+   actions. Further updates require another direct instruction.
 
 ## Links and derived state
 
-- **Mandatory — vault-contained file links.** Every local file link or embed in a document saved in the Obsidian vault MUST resolve to an existing file inside that same vault. The vault is `[wiki].root_dir` in this machine’s `config/paths.toml`, not its `wiki/` child. Resolve and verify that boundary; never reuse another machine’s path or infer it from an overridden knowledge root.
-- Use resolving wikilinks for entities and document-relative Markdown paths for local attachments. Persisted documents MUST NOT use OS-absolute paths, leading-slash file targets, `file://` URLs, or links/symlinks escaping the vault. Before linking external calculation data, copy the necessary files into the report's own directory, preserve source paths as non-clickable provenance and record hashes, then link the copies. Report any unarchived dependencies explicitly; never present an external dependency as a self-contained attachment. Normal HTTPS/DOI literature citations remain web citations, not local file links.
-- **Completion gate:** resolve every local link/embed in each changed document, verify existence and containment after resolving symlinks, and check that accompanying scripts read the archived inputs instead of hard-coded external or former report paths. Apply this check after moving a report as well as after creating or editing one.
-- Entity links use resolving `[[slug]]` wikilinks; prepared-source/external citations use ordinary Markdown links. Paper filenames use Zotero/Better BibTeX `citationKey`, or `author_year_veryshorttitle` without one; other page slugs are lowercase and hyphen-separated.
-- Maintain reverse links simultaneously with forward links. Foundations are terminal: they receive links and never write back-references. Read the cross-reference matrix below before changing relationships.
-- When migrating or merging documents, update all references and graph relationships to the final canonical documents. Verify that the final documents exist and preserve the intended content, then delete the old pages; do not retain redirect stubs. Rebuild affected indexes and derived state, and verify that no active links or graph endpoints still target the deleted pages.
-- `wiki/graph/` is tool-owned derived state: use `tools/research_wiki.py` for edges, citations, and rebuilds; never edit it manually. Read the graph contract below before adding edges/citations.
-- Update the index on every ingest. Append weekly logs only through `tools/research_wiki.py log` after actual authorized writes; read-only/default/dry-run operations do not log.
+- Before changing links, edges, citations, indexes or logs, read the
+  [support-file contracts](docs/runtime-support-files.en.md). Follow their slug
+  and reverse-link rules. Update both directions together except for terminal
+  foundations, which never write back-references.
+- Every local link and embed in a vault document must resolve to an existing
+  file inside the same `[wiki].root_dir`. Verify the vault independently of any
+  knowledge-root override. Use `[[slug]]` for entities and relative Markdown
+  links for attachments and prepared sources. Keep HTTPS and DOI citations as
+  web links. Reject absolute paths, leading slashes, `file://` and escaping symlinks.
+- Before linking external calculation data, copy required files into the report
+  directory, record hashes and non-clickable provenance, and identify unarchived
+  dependencies. After creating, editing or moving a document, verify every local
+  link and embed after symlink resolution. Check scripts use archived inputs.
+- On migration or merge, update references and graph relationships, verify the
+  replacements and preserved content, then remove old pages without redirects.
+  Rebuild affected indexes and derived state. Check for dangling links and graph endpoints.
+- Use `tools/research_wiki.py` for edges, citations and rebuilds. Never edit
+  `wiki/graph/` manually. Update the index on every ingest. Append weekly logs
+  only through its `log` command after actual authorized writes.
 
-## Python execution
+## Repository checks
 
-- Prefer the project interpreter (`.venv/bin/python` on Unix/macOS or `.venv/Scripts/python.exe` on Windows) when using direct invocation; otherwise use `python3`/`python`. Skills normally use the uv command below.
-- Run tools from the repository root as `uv run python -X utf8 tools/<tool>.py ...`; setup creates/updates the project environment with `uv sync`. Environment loading, aliases, backends, and integration details are in the directory/configuration references below.
+Run tools from the repository root with `uv run python -X utf8 tools/<tool>.py`.
+Use `uv sync` for setup. For direct invocation prefer `.venv/bin/python` or
+`.venv/Scripts/python.exe`, then `python3` or `python`. Use fish for user-facing
+Unix commands and label shell blocks `fish`.
 
-## Read on demand
+- For Python changes, run affected pytest modules and Ruff on changed files.
+  Use disposable fixtures. For path handling, for example:
 
-| When needed | Maintained reference |
-|-------------|----------------------|
-| Select a skill or inspect its invocation | [Skill catalog](README.md#skills), then that skill's `SKILL.md` |
-| Create/repair page fields, body sections, classification, evidence cards, or BibTeX | [Page templates](docs/runtime-page-templates.en.md); [starter templates](docs/templates/README.md) |
-| Change links, graph edges/citations, the index, or weekly logs | [Links and support-file contracts](docs/runtime-support-files.en.md) |
-| Resolve external roots, source preparation, environment/backend behavior, or repository migration | [Directory and runtime operations](docs/runtime-directory-structure.en.md); [configuration](config/README.md) |
-| Generate or verify evidence-backed content | [Source grounding discipline](skills/shared-references/source-grounding.md) |
-| Review an artifact or reconcile review findings | [Review protocol](skills/shared-references/review-protocol.md) |
-| Write academic prose or verify bibliography | [Writing principles](skills/shared-references/academic-writing.md); [citation verification](skills/shared-references/citation-verification.md) |
-| Change entity schemas/edge enums or their human-readable contracts | Keep [tools/_schemas.py](tools/_schemas.py), page templates/starter templates, and support-file contracts consistent |
+  ```fish
+  uv run --group dev python -m pytest tests/test_resolve_path_alias.py tests/test_independent_content_roots.py
+  uv run --group dev ruff check tools/_paths.py tools/resolve_path_alias.py
+  ```
+
+- Broaden tests for shared behavior. For schema or edge changes, align
+  [schemas](tools/_schemas.py), page rules, templates and support-file contracts.
+- For skill and documentation changes, check relevant entrypoints, links,
+  flags and examples. Keep read-only checks free of content writes. Report
+  unavailable checks and distinguish them from passed checks.
